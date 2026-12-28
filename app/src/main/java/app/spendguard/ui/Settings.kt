@@ -42,7 +42,7 @@ fun guardOn(context: Context) = enabled(context, Settings.Secure.ENABLED_ACCESSI
 fun captureOn(context: Context) = enabled(context, "enabled_notification_listeners", CaptureService::class.java)
 
 @Composable
-fun SettingsScreen(store: Store, visit: Int, modifier: Modifier, say: (String) -> Unit) {
+fun SettingsScreen(store: Store, visit: Int, modifier: Modifier, onForm: () -> Unit, say: (String) -> Unit) {
     // Kept outside key(visit): you may leave to copy the JSON from another app.
     var json by rememberSaveable { mutableStateOf("") }
     var problem by rememberSaveable { mutableStateOf<String?>(null) }
@@ -90,7 +90,9 @@ fun SettingsScreen(store: Store, visit: Int, modifier: Modifier, say: (String) -
             Heading("Your plan")
             Panel {
                 Text(if (plan.yearly) "${name(plan.start)} to ${name(plan.lastMonth)}" else "Starts ${name(plan.start)}", style = MaterialTheme.typography.titleMedium)
-                Quiet("Everything in the app comes from this JSON. After the last month, its amounts repeat. Loading a plan keeps your history.")
+                Quiet("Change it in a form or as JSON. Both edit the same plan. After the last month, its amounts repeat. Changing the plan keeps your history.")
+                Button(onForm, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Edit in a form") }
+                Text("Or use JSON", Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleSmall)
                 PlanBox(store, json, problem, { json = it }, { problem = it }, say)
             }
         }
@@ -105,13 +107,15 @@ fun SettingsScreen(store: Store, visit: Int, modifier: Modifier, say: (String) -
 
 /** Shown until a plan is loaded. */
 @Composable
-fun SetupScreen(store: Store, modifier: Modifier, say: (String) -> Unit) {
+fun SetupScreen(store: Store, modifier: Modifier, onForm: () -> Unit, say: (String) -> Unit) {
     var json by rememberSaveable { mutableStateOf("") }
     var problem by rememberSaveable { mutableStateOf<String?>(null) }
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp, 16.dp), Arrangement.spacedBy(6.dp)) {
-        Text("Load your plan", style = MaterialTheme.typography.headlineMedium)
-        Quiet("Paste your budget JSON. Your limits, categories, payments and savings all come from it. Nothing is limited until you do.")
+        Text("Set up your plan", style = MaterialTheme.typography.headlineMedium)
+        Quiet("Your limits, categories, payments and savings all come from your plan. Nothing is limited until you add one.")
         if (store.expenses.isNotEmpty()) Quiet("Your history is safe and comes back once a plan is loaded.")
+        Button(onForm, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Fill in a form") }
+        Text("Or paste JSON", Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleSmall)
         PlanBox(store, json, problem, { json = it }, { problem = it }, say)
     }
 }

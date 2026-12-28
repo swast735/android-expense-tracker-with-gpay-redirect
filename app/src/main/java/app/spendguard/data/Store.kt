@@ -113,6 +113,23 @@ class Store(private val context: Context) {
         plan = parsed
     }
 
+    /** The plan in use as it was loaded, or null without one. */
+    fun planText(): String? = if (hasPlan) prefs.getString("plan", null) else null
+
+    /** Saves the plan made in the form. A category or payment that was renamed keeps its history. */
+    fun saveDraft(d: Draft) {
+        importPlan(d.toJson())
+        val names = d.renames()
+        if (names.isEmpty()) return
+        expenses.forEach { e -> names[e.bucket]?.let { db.update("expense", values(e.copy(bucket = it)), "id=?", arrayOf(e.id.toString())) } }
+        names.forEach { (old, new) ->
+            val from = old.substringAfter(':'); val to = new.substringAfter(':')
+            if (old.startsWith(Expense.ENV)) for (c in listOf("src", "dst")) db.update("transfer", ContentValues().apply { put(c, to) }, "$c=?", arrayOf(from))
+            else savedVpa(from).takeIf { it.isNotEmpty() }?.let { saveVpa(to, it) }
+        }
+        expenses = readExpenses(); transfers = readTransfers()
+    }
+
     fun savedVpa(commitmentId: String) = prefs.getString("vpa_$commitmentId", "").orEmpty()
     fun saveVpa(commitmentId: String, vpa: String) = prefs.edit().putString("vpa_$commitmentId", vpa).apply()
 

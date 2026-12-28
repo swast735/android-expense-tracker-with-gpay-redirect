@@ -34,6 +34,7 @@ fun App(store: Store, visit: Int) {
     val context = LocalContext.current
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     var spending by rememberSaveable { mutableStateOf(false) }
+    var form by rememberSaveable { mutableStateOf(false) }
     var scanFirst by rememberSaveable { mutableStateOf(false) }
     var fixedId by rememberSaveable { mutableStateOf<String?>(null) }
     val snackbar = remember { SnackbarHostState() }
@@ -79,9 +80,16 @@ fun App(store: Store, visit: Int) {
         context.startActivity(open)
     }
 
+    if (form) {
+        Scaffold(containerColor = Color.Transparent, snackbarHost = { SnackbarHost(snackbar) }) { pad ->
+            PlanForm(store, Modifier.padding(pad).consumeWindowInsets(pad).imePadding(), { form = false }, ::say)
+        }
+        return
+    }
+
     if (!store.hasPlan) {
         Scaffold(containerColor = Color.Transparent, snackbarHost = { SnackbarHost(snackbar) }) { pad ->
-            SetupScreen(store, Modifier.padding(pad).consumeWindowInsets(pad).imePadding(), ::say)
+            SetupScreen(store, Modifier.padding(pad).consumeWindowInsets(pad).imePadding(), { form = true }, ::say)
         }
         return
     }
@@ -114,7 +122,7 @@ fun App(store: Store, visit: Int) {
             Tab.TODAY -> TodayScreen(store, visit, m, { scanFirst = it; spending = true }, ::openGpay)
             Tab.FIXED -> FixedScreen(store, visit, m) { fixedId = it; scanFirst = false; spending = true }
             Tab.HISTORY -> HistoryScreen(store, m)
-            Tab.SETTINGS -> SettingsScreen(store, visit, m.consumeWindowInsets(pad).imePadding(), ::say)
+            Tab.SETTINGS -> SettingsScreen(store, visit, m.consumeWindowInsets(pad).imePadding(), { form = true }, ::say)
         }
     }
 }

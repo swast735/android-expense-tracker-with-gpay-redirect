@@ -66,7 +66,7 @@ fun FixedScreen(store: Store, visit: Int, modifier: Modifier, onPay: (String) ->
                 if (store.plan.hasFund) Quiet("The fund should hold ${store.plan.plannedFund(month).inr()} at the end of the month.")
             }
         }
-        if (store.plan.yearly) {
+        if (store.plan.yearly && store.plan.months.size > 1) {
             val months = (0L until store.plan.months.size).map { store.plan.start.plusMonths(it) }
             val savings = months.map { store.plan.surplus(it, store.scenario) }
             item {

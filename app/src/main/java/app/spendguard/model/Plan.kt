@@ -59,7 +59,10 @@ class Plan(
     fun month(month: YearMonth, scenarioIndex: Int): MonthPlan? {
         if (month < start) return null
         val i = ChronoUnit.MONTHS.between(start, month).toInt()
-        val m = months.getOrNull(i) ?: return months.last().copy(directPremium = 0, seed = 0, carryIn = 0, holdBack = 0, surplus = null, fundEnd = null, note = "")
+        val m = months.getOrNull(i) ?: return months.last().let { l ->
+            // With no fund being built up, a later premium can only come from that month's money.
+            l.copy(directPremium = if (l.deposit > 0) 0 else premiums(month).sumOf { it.first.premium }, seed = 0, carryIn = 0, holdBack = 0, surplus = null, fundEnd = null, note = "")
+        }
         val s = scenario(scenarioIndex)
         // In the yearly format the hold-back is part of the plan; in the older one it is the choice itself.
         return when {
@@ -139,17 +142,18 @@ class Plan(
         const val FUND_SEED = "fund_seed"
         /** Before any JSON is loaded: starts too far ahead to limit anything. */
         val NONE = Plan(YearMonth.of(9999, 1), 0, emptyList(), listOf(Scenario("None", 0)), 0, true, listOf(MonthPlan(0, 0, emptyList(), 0, 0, 0, 0, 0, emptyList())))
-        private const val LIVING = "living_essentials"
-        private const val DIRECT = "direct_insurance_payment"
-        private const val DEPOSIT = "insurance_sinking_fund_deposit"
-        private const val SEED_ASIDE = "insurance_seed_contribution"
-        private const val SEED_ADDED = "seed_added"
-        private val CARRYOVER = Regex("[a-z]+_\\d{4}_carryover")
-        private const val CATEGORIES = "adjusted_living_essentials"
+        internal const val LIVING = "living_essentials"
+        internal const val DIRECT = "direct_insurance_payment"
+        internal const val DEPOSIT = "insurance_sinking_fund_deposit"
+        internal const val SEED_ASIDE = "insurance_seed_contribution"
+        internal const val SEED_ADDED = "seed_added"
+        internal val CARRYOVER = Regex("[a-z]+_\\d{4}_carryover")
+        internal const val CATEGORIES = "adjusted_living_essentials"
         private val TOTALS = setOf("subtotal", "total")
         /** Everything else under a month's "expenses" is a fixed payment. */
-        private val NOT_FIXED = setOf(LIVING, DIRECT, DEPOSIT, SEED_ASIDE, "total_outflows")
+        internal val NOT_FIXED = setOf(LIVING, DIRECT, DEPOSIT, SEED_ASIDE, "total_outflows")
         private val AUTO = Regex("standing instruction|auto.?(?:debit|pay)|mandate", RegexOption.IGNORE_CASE)
+        internal fun isAuto(text: String) = AUTO.containsMatchIn(text)
         private val MONTH = DateTimeFormatterBuilder().parseCaseInsensitive().appendPattern("[MMMM][MMM] uuuu").toFormatter(Locale.ENGLISH)
 
         /** Reads the budget JSON. Throws IllegalArgumentException with a readable reason when it does not fit. */
@@ -178,13 +182,13 @@ class Plan(
             return (0 until pol.length()).map { i ->
                 val p = pol.getJSONObject(i)
                 val dues = p.getJSONArray("due_dates")
-                Policy("premium_$i", p.getString("provider"), p.optString("policy_number"), p.money("premium_amount"),
-                    (0 until dues.length()).map { due(dues.getString(it).trim()) }, AUTO.containsMatchIn(p.optString("auto_pay")))
+                Policy(p.optString("id").ifEmpty { "premium_$i" }, p.getString("provider"), p.optString("policy_number"), p.money("premium_amount"),
+                    (0 until dues.length()).map { due(dues.getString(it).trim()) }, isAuto(p.optString("auto_pay")))
             }
         }
 
         /** "2027-03-17", "March 17" or "March". Premiums come round every year, so the year itself is not kept. */
-        private fun due(text: String): DueDate {
+        internal fun due(text: String): DueDate {
             if (Regex("""\d{4}-\d{2}-\d{2}""").matches(text)) return LocalDate.parse(text).let { DueDate(it.month, it.dayOfMonth) }
             val parts = text.split(Regex("\\s+"))
             return DueDate(Month.valueOf(parts[0].uppercase()), parts.getOrNull(1)?.toInt())

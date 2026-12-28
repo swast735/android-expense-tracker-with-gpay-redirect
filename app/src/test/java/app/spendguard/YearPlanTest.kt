@@ -89,7 +89,7 @@ class YearPlanTest : UiBase() {
         assertFalse(s.hasPlan); assertNull(s.state()); assertTrue(s.commitments().isEmpty()); assertTrue(s.plan.essentials.isEmpty())
         assertEquals("only the sample ships in the app", listOf("sample_plan.json"), app.assets.list("")!!.filter { it.endsWith(".json") })
         ui.runOnUiThread { ui.activity.setContent { AppTheme { App(s, 1) } } }; ui.waitForIdle()
-        assertTrue(sees("Load your plan")); assertFalse(sees("Show my plan")); assertFalse(sees("₹")); shot("setup")
+        assertTrue(sees("Set up your plan")); assertFalse(sees("Show my plan")); assertFalse(sees("₹")); shot("setup")
         paste("{"); tap("Use this plan"); assertFalse(s.hasPlan); assertFalse(sees("old plan"))
         paste(sent); tap("Use this plan"); assertTrue(s.hasPlan); assertTrue(sees("₹6,000")); assertTrue(sees("Living essentials")); shot("setup_done")
     }
