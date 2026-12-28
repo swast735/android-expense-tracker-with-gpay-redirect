@@ -1,41 +1,266 @@
-# android-expense-tracker-with-gpay-redirect
+<div align="center">
 
-Spend Guard: an offline Android budget app. You fill in a budget form or paste it as JSON. The app checks each payment against the budget, then opens Google Pay with the amount filled in. It has no internet permission, so everything stays on the phone.
+# Spend Guard
 
-- Shows what is left this month and what is safe to spend today, with one ring per category
-- Keeps track of EMIs until the last instalment, and works out an EMI from the loan amount and interest
-- Blocks payments that go over the month's limit, with a reason and a wait for emergencies
-- Can pause or block payment and shopping apps when you open them directly
-- Can count spending elsewhere by reading payment alerts on the phone
+**A budget that says no before you pay, not after.**
 
-Google Pay may refuse payments to personal UPI IDs that are started by another app. The app then copies the UPI ID and opens Google Pay for you.
+An offline Android app that checks each payment against your budget, then opens Google Pay with the amount filled in.
 
-## Build
+![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)
+![No internet permission](https://img.shields.io/badge/Internet%20permission-none-c8ff3d)
 
-    ./gradlew :app:testDebugUnitTest      # tests
-    ./gradlew :app:assembleRelease        # app/build/outputs/apk/release/app-release.apk
+<img src="docs/images/demo.gif" width="260" alt="Demo: the Today rings, paying, a blocked payment, fixed payments, the EMI form and setting up a plan">
 
-Needs JDK 17+ and Android SDK 36 (`sdk.dir` in `local.properties`).
+[What it does](#what-it-does) · [Screens](#screens) · [Get started](#get-started) · [Your plan](#your-plan) · [Privacy](#privacy) · [Questions](#questions) · [For developers](#for-developers)
+
+</div>
+
+## What it does
+
+| | |
+|---|---|
+| **Rings for every category** | See what's left this month, and what is safe to spend today. |
+| **Limits that hold** | A payment over the limit is blocked. An emergency needs a reason and a 30-second wait. |
+| **Scan & pay** | Scan a UPI QR code, pick a category, and Google Pay opens with the amount. |
+| **EMIs** | Tracks each loan to its last instalment, and works out an EMI from the loan amount and interest. |
+| **Fixed payments and insurance** | Rent, support and premiums stay separate from your spending money. |
+| **Pauses spending apps** | Opening Google Pay or a shopping app directly shows what you have left first. |
+| **Counts spending elsewhere** | Reads bank and UPI alerts on the phone, and asks you to check them. |
+
+### What happens when you pay
+
+```mermaid
+flowchart TD
+    A[Enter an amount or scan a QR code] --> B{Within the month's limit?}
+    B -- No --> X[Blocked]
+    B -- Yes --> C{Enough in the category?}
+    C -- No --> D[Move money from another category]
+    D --> C
+    C -- Yes --> E[Google Pay opens with the amount]
+    X --> F[Emergency: give a reason and wait 30 seconds]
+    F --> E
+    E --> G{Did it go through?}
+    G -- Yes --> H[Counted in your budget]
+    G -- No --> I[Money goes back to the category]
+    G -- Not sure --> J[The app asks you]
+```
+
+## Screens
+
+| Today | Pay | Blocked |
+|:---:|:---:|:---:|
+| <img src="docs/images/today.png" width="230" alt="Today: one ring per category and the amount left this month"> | <img src="docs/images/pay.png" width="230" alt="Pay: number pad, categories and what is left after this payment"> | <img src="docs/images/blocked.png" width="230" alt="Blocked: the category is short, with ways to move money"> |
+
+<details>
+<summary><b>Show more screens</b></summary>
+<br>
+
+| Set up | Fixed payments | EMI form |
+|:---:|:---:|:---:|
+| <img src="docs/images/setup.png" width="230" alt="Set up: fill in a form or paste JSON"> | <img src="docs/images/fixed.png" width="230" alt="Fixed: insurance, EMI, rent and savings for the month"> | <img src="docs/images/emi-form.png" width="230" alt="EMI form with the calculator"> |
+
+</details>
+
+All figures in the pictures are made up.
+
+## Get started
+
+1. [Build the app](#for-developers) and install the APK on your phone.
+2. Open it and tap **Fill in a form**, or paste your plan as JSON. Tap **Show sample** to see an example first.
+3. In **Settings**, turn on **Pause spending apps** and **Read payment alerts** if you want them. Both are optional.
+4. Make a small payment first, such as ₹1, to check that Google Pay accepts it.
+
+> [!IMPORTANT]
+> Google Pay may refuse payments to personal UPI IDs that are started by another app. If it does, tap **Google Pay refused it** on Today. The app copies the UPI ID and opens Google Pay, and you enter the amount there.
+
+<details>
+<summary><b>Android says "App was denied access" or "Restricted setting"</b></summary>
+<br>
+
+Android blocks these two permissions for apps installed from an APK. To allow them:
+
+1. Close the message.
+2. Open the phone's **Settings > Apps > Spend Guard**.
+3. Tap the three dots at the top right, then **Allow restricted settings**.
+4. Go back and turn the permission on again.
+
+The menu item only appears after Android has refused once.
+
+</details>
 
 ## Your plan
 
-The app ships with no plan. Fill in the form or paste JSON on first launch, or later in Settings > Your plan. Both edit the same plan. `app/src/main/assets/sample_plan.json` documents the format. All figures in this repository are made up; don't commit your real plan.
+The app has no budget of its own. Everything comes from your plan, which you can change in **Settings > Your plan**. The form and the JSON edit the same plan.
 
-## Signing
+```mermaid
+flowchart LR
+    F[Form] <--> P[(Your plan)]
+    J[JSON] <--> P
+    P --> T[Limits and rings]
+    P --> X[Fixed payments and EMIs]
+    P --> S[Savings]
+```
 
-An update only installs over the existing app when signed with the same key. Put your key at `app/personal.keystore` and create `keystore.properties` in the project root. Git ignores both, so keep your own backup.
+<details open>
+<summary><b>Smallest plan that works</b></summary>
+<br>
 
-    storeFile=app/personal.keystore
-    storePassword=...
-    keyAlias=...
-    keyPassword=...
+Copy this and paste it into the app:
 
-## Code
+```json
+{
+  "monthly_breakdown": [
+    {
+      "month": "Jan 2027",
+      "income": 50000,
+      "expenses": { "rent": 12000, "living_essentials": 10000 }
+    }
+  ]
+}
+```
 
-- `model/` plan parsing and budget rules
-- `upi/` UPI links, QR codes and replies
-- `capture/` turns bank and UPI notifications into expenses
-- `guard/` pauses or blocks chosen apps
-- `data/Store.kt` storage
+`living_essentials` is the month's spending limit. Any other name under `expenses` becomes a fixed payment. After the last month, its amounts repeat.
 
-The Saira font is under the SIL Open Font License: `app/src/main/assets/saira_font_license.txt`.
+</details>
+
+<details>
+<summary><b>Add spending categories</b></summary>
+<br>
+
+Each category gets a ring. Keep each one inside a group.
+
+```json
+"adjusted_living_essentials": {
+  "groceries": { "staples": 4000, "vegetables": 2000 },
+  "commute": { "daily_transit": 1500 }
+},
+"alert_keywords": {
+  "daily_transit": ["metro", "bus", "uber"]
+}
+```
+
+`alert_keywords` is optional. It holds words in a shop's name that put a payment alert into that category.
+
+</details>
+
+<details>
+<summary><b>Add an EMI</b></summary>
+<br>
+
+```json
+"emis": [
+  {
+    "name": "Phone",
+    "amount": 2694,
+    "first_month": "Dec 2026",
+    "instalments": 12,
+    "due_day": 5,
+    "auto_pay": "Auto debit"
+  }
+]
+```
+
+`first_month` is the month of the first instalment, even if it is before the plan starts. `due_day` and `auto_pay` are optional. With `auto_pay`, the app hides the Pay button so you don't pay twice.
+
+</details>
+
+<details>
+<summary><b>Add insurance and a fund for it</b></summary>
+<br>
+
+See the full example in [`sample_plan.json`](app/src/main/assets/sample_plan.json), which explains each part.
+
+</details>
+
+> [!WARNING]
+> Your real plan holds private details such as your salary. Don't commit it. Git ignores files named `my-plan*.json`.
+
+## Privacy
+
+- **No internet permission.** Android itself stops the app from going online, and [a test](app/src/test/java/app/spendguard/ScreensTest.kt) checks that it stays that way.
+- **Pausing apps** only sees which app was opened, not what is on the screen.
+- **Payment alerts** are read on the phone. The app keeps only what it recognises as a payment.
+- **Your data** stays in the app's private storage. Uninstalling erases it.
+
+## Questions
+
+<details>
+<summary><b>Does the app move money?</b></summary>
+<br>
+
+No. It opens Google Pay with the details filled in. You check them and enter your PIN there.
+
+</details>
+
+<details>
+<summary><b>What if Google Pay isn't installed?</b></summary>
+<br>
+
+The app opens another UPI app if you have one.
+
+</details>
+
+<details>
+<summary><b>Can I back up my history?</b></summary>
+<br>
+
+**Settings > Export history** saves a CSV file to read or open in a spreadsheet. The app can't load it back.
+
+</details>
+
+<details>
+<summary><b>What happens to my history if I rename a category?</b></summary>
+<br>
+
+Rename it in the form and its spending moves with it. If you rename it in the JSON, its past spending in the month shows under "Everything else".
+
+</details>
+
+## For developers
+
+You need JDK 17 or later and Android SDK 36, with `sdk.dir` set in `local.properties`.
+
+```bash
+git clone https://github.com/swast735/android-expense-tracker-with-gpay-redirect.git
+cd android-expense-tracker-with-gpay-redirect
+./gradlew :app:testDebugUnitTest    # run the tests
+./gradlew :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk
+```
+
+<details>
+<summary><b>Signing with your own key</b></summary>
+<br>
+
+An update only installs over the existing app when it is signed with the same key. Put your key at `app/personal.keystore` and create `keystore.properties` in the project root:
+
+```properties
+storeFile=app/personal.keystore
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+Git ignores both files, so keep your own backup. Without them, builds use your computer's debug key.
+
+</details>
+
+<details>
+<summary><b>Where things are</b></summary>
+<br>
+
+Under [`app/src/main/java/app/spendguard`](app/src/main/java/app/spendguard):
+
+| Folder | What it holds |
+|---|---|
+| [`model/`](app/src/main/java/app/spendguard/model) | The plan, the form's data and the budget rules |
+| [`ui/`](app/src/main/java/app/spendguard/ui) | Screens, in Jetpack Compose |
+| [`upi/`](app/src/main/java/app/spendguard/upi) | UPI links, QR codes and replies |
+| [`capture/`](app/src/main/java/app/spendguard/capture) | Turns bank and UPI alerts into expenses |
+| [`guard/`](app/src/main/java/app/spendguard/guard) | Pauses or blocks chosen apps |
+| [`data/`](app/src/main/java/app/spendguard/data) | Storage |
+
+</details>
+
+The [Saira](https://github.com/Omnibus-Type/Saira) font is under the [SIL Open Font License](app/src/main/assets/saira_font_license.txt).
