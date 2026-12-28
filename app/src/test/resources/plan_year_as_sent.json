@@ -1,0 +1,326 @@
+{
+  "year": 2027,
+  "currency": "INR",
+  "plan_strategy": "Made-up figures for tests",
+  "annual_summary": {
+    "total_salary_income": 756000,
+    "december_2026_carryover": 7000,
+    "total_available_cash": 763000,
+    "total_home_support": 144000,
+    "total_gold_commitment": 60000,
+    "total_rent": 78000,
+    "total_living_essentials": 116000,
+    "total_insurance_cash_allocated": 137000,
+    "total_insurance_premiums_paid_in_2027": 108000,
+    "year_end_sinking_fund_balance_dec_2027": 29000,
+    "total_outflows": 535000,
+    "total_unallocated_surplus": 228000,
+    "effective_surplus_rate_percent": 29.9
+  },
+  "insurance_policies": [
+    {
+      "provider": "Example Life",
+      "plan": "Made-up policy",
+      "policy_number": "DEMO-1111A",
+      "mode": "Semi-Annual",
+      "premium_amount": 30000,
+      "annual_total": 60000,
+      "due_dates": [
+        "2027-01-07",
+        "2027-07-07"
+      ],
+      "auto_pay": "Standing Instruction registered on card"
+    },
+    {
+      "provider": "Sample Assurance",
+      "plan": "Made-up policy",
+      "policy_number": "DEMO-2222B",
+      "mode": "Half-Yearly",
+      "premium_amount": 24000,
+      "annual_total": 48000,
+      "due_dates": [
+        "2027-03-17",
+        "2027-09-17"
+      ],
+      "auto_pay": "Manual payment from sinking fund"
+    }
+  ],
+  "monthly_breakdown": [
+    {
+      "month": "Jan 2027",
+      "income": 70000,
+      "expenses": {
+        "home_support": 12000,
+        "gold_commitment": 5000,
+        "rent": 6500,
+        "living_essentials": 6000,
+        "direct_insurance_payment": 30000,
+        "insurance_sinking_fund_deposit": 0,
+        "insurance_seed_contribution": 4000,
+        "total_outflows": 63500
+      },
+      "monthly_surplus": 6500,
+      "cumulative_surplus": 6500,
+      "insurance_sinking_fund": {
+        "regular_deposit": 0,
+        "seed_added": 0,
+        "premium_paid_from_fund": 0,
+        "ending_balance": 0
+      },
+      "note": "Made-up note for Jan 2027"
+    },
+    {
+      "month": "Feb 2027",
+      "income": 63000,
+      "expenses": {
+        "home_support": 12000,
+        "gold_commitment": 5000,
+        "rent": 6500,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 9000,
+        "insurance_seed_contribution": 4000,
+        "total_outflows": 46500
+      },
+      "monthly_surplus": 16500,
+      "cumulative_surplus": 23000,
+      "insurance_sinking_fund": {
+        "regular_deposit": 9000,
+        "seed_added": 8000,
+        "premium_paid_from_fund": 0,
+        "ending_balance": 17000
+      },
+      "note": "Made-up note for Feb 2027"
+    },
+    {
+      "month": "Mar 2027",
+      "income": 63000,
+      "expenses": {
+        "home_support": 12000,
+        "gold_commitment": 5000,
+        "rent": 6500,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 9000,
+        "insurance_seed_contribution": 0,
+        "total_outflows": 42500
+      },
+      "monthly_surplus": 20500,
+      "cumulative_surplus": 43500,
+      "insurance_sinking_fund": {
+        "regular_deposit": 9000,
+        "seed_added": 0,
+        "premium_paid_from_fund": 24000,
+        "ending_balance": 2000
+      },
+      "note": "Made-up note for Mar 2027"
+    },
+    {
+      "month": "Apr 2027",
+      "income": 63000,
+      "expenses": {
+        "home_support": 12000,
+        "gold_commitment": 5000,
+        "rent": 6500,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 9000,
+        "insurance_seed_contribution": 0,
+        "total_outflows": 42500
+      },
+      "monthly_surplus": 20500,
+      "cumulative_surplus": 64000,
+      "insurance_sinking_fund": {
+        "regular_deposit": 9000,
+        "seed_added": 0,
+        "premium_paid_from_fund": 0,
+        "ending_balance": 11000
+      },
+      "note": "Made-up note for Apr 2027"
+    },
+    {
+      "month": "May 2027",
+      "income": 63000,
+      "expenses": {
+        "home_support": 12000,
+        "gold_commitment": 5000,
+        "rent": 6500,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 9000,
+        "insurance_seed_contribution": 0,
+        "total_outflows": 42500
+      },
+      "monthly_surplus": 20500,
+      "cumulative_surplus": 84500,
+      "insurance_sinking_fund": {
+        "regular_deposit": 9000,
+        "seed_added": 0,
+        "premium_paid_from_fund": 0,
+        "ending_balance": 20000
+      },
+      "note": "Made-up note for May 2027"
+    },
+    {
+      "month": "Jun 2027",
+      "income": 63000,
+      "expenses": {
+        "home_support": 12000,
+        "gold_commitment": 5000,
+        "rent": 6500,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 9000,
+        "insurance_seed_contribution": 0,
+        "total_outflows": 42500
+      },
+      "monthly_surplus": 20500,
+      "cumulative_surplus": 105000,
+      "insurance_sinking_fund": {
+        "regular_deposit": 9000,
+        "seed_added": 0,
+        "premium_paid_from_fund": 0,
+        "ending_balance": 29000
+      },
+      "note": "Made-up note for Jun 2027"
+    },
+    {
+      "month": "Jul 2027",
+      "income": 63000,
+      "expenses": {
+        "home_support": 12000,
+        "gold_commitment": 5000,
+        "rent": 6500,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 9000,
+        "insurance_seed_contribution": 0,
+        "total_outflows": 42500
+      },
+      "monthly_surplus": 20500,
+      "cumulative_surplus": 125500,
+      "insurance_sinking_fund": {
+        "regular_deposit": 9000,
+        "seed_added": 0,
+        "premium_paid_from_fund": 30000,
+        "ending_balance": 8000
+      },
+      "note": "Made-up note for Jul 2027"
+    },
+    {
+      "month": "Aug 2027",
+      "income": 63000,
+      "expenses": {
+        "home_support": 12000,
+        "gold_commitment": 5000,
+        "rent": 6500,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 9000,
+        "insurance_seed_contribution": 0,
+        "total_outflows": 42500
+      },
+      "monthly_surplus": 20500,
+      "cumulative_surplus": 146000,
+      "insurance_sinking_fund": {
+        "regular_deposit": 9000,
+        "seed_added": 0,
+        "premium_paid_from_fund": 0,
+        "ending_balance": 17000
+      },
+      "note": "Made-up note for Aug 2027"
+    },
+    {
+      "month": "Sep 2027",
+      "income": 63000,
+      "expenses": {
+        "home_support": 12000,
+        "gold_commitment": 5000,
+        "rent": 6500,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 9000,
+        "insurance_seed_contribution": 0,
+        "total_outflows": 42500
+      },
+      "monthly_surplus": 20500,
+      "cumulative_surplus": 166500,
+      "insurance_sinking_fund": {
+        "regular_deposit": 9000,
+        "seed_added": 0,
+        "premium_paid_from_fund": 24000,
+        "ending_balance": 2000
+      },
+      "note": "Made-up note for Sep 2027"
+    },
+    {
+      "month": "Oct 2027",
+      "income": 63000,
+      "expenses": {
+        "home_support": 12000,
+        "gold_commitment": 5000,
+        "rent": 6500,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 9000,
+        "insurance_seed_contribution": 0,
+        "total_outflows": 42500
+      },
+      "monthly_surplus": 20500,
+      "cumulative_surplus": 187000,
+      "insurance_sinking_fund": {
+        "regular_deposit": 9000,
+        "seed_added": 0,
+        "premium_paid_from_fund": 0,
+        "ending_balance": 11000
+      },
+      "note": "Made-up note for Oct 2027"
+    },
+    {
+      "month": "Nov 2027",
+      "income": 63000,
+      "expenses": {
+        "home_support": 12000,
+        "gold_commitment": 5000,
+        "rent": 6500,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 9000,
+        "insurance_seed_contribution": 0,
+        "total_outflows": 42500
+      },
+      "monthly_surplus": 20500,
+      "cumulative_surplus": 207500,
+      "insurance_sinking_fund": {
+        "regular_deposit": 9000,
+        "seed_added": 0,
+        "premium_paid_from_fund": 0,
+        "ending_balance": 20000
+      },
+      "note": "Made-up note for Nov 2027"
+    },
+    {
+      "month": "Dec 2027",
+      "income": 63000,
+      "expenses": {
+        "home_support": 12000,
+        "gold_commitment": 5000,
+        "rent": 6500,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 9000,
+        "insurance_seed_contribution": 0,
+        "total_outflows": 42500
+      },
+      "monthly_surplus": 20500,
+      "cumulative_surplus": 228000,
+      "insurance_sinking_fund": {
+        "regular_deposit": 9000,
+        "seed_added": 0,
+        "premium_paid_from_fund": 0,
+        "ending_balance": 29000
+      },
+      "note": "Made-up note for Dec 2027"
+    }
+  ]
+}

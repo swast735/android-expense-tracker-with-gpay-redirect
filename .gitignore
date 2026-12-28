@@ -1,0 +1,13 @@
+.gradle/
+build/
+.kotlin/
+.idea/
+local.properties
+
+# Private: signing key, and your own budget
+*.keystore
+*.jks
+keystore.properties
+.env*
+my-plan*.json
+*.apk

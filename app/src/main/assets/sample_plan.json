@@ -1,0 +1,121 @@
+{
+  "_how_to_edit": [
+    "All names and numbers here are made up. Replace them with yours.",
+    "Amounts are plain numbers: 50000, not ₹50,000.",
+    "adjusted_living_essentials: your spending categories, each inside a group. Put the same section inside a month to give that month its own amounts. Leave it out and the limit is one category.",
+    "alert_keywords: words in a shop's name that put a payment alert into that category. Optional.",
+    "monthly_breakdown: one entry per month, in order, with none missing. After the last one, that month repeats.",
+    "living_essentials is the month's spending limit.",
+    "Any other name you add under expenses becomes a fixed payment for that month, like school_fees in June.",
+    "due_dates: 2027-04-10. A premium is due on that date every year.",
+    "In a month with a premium, direct_insurance_payment plus premium_paid_from_fund must equal the premiums due.",
+    "insurance_seed_contribution puts money aside; seed_added moves it into the insurance fund.",
+    "auto_pay: write Standing Instruction if it is paid automatically, and the app won't offer to pay it.",
+    "Optional in each month: monthly_surplus and note. In insurance_sinking_fund: ending_balance. The app shows them exactly as written, and works out the amounts if you leave them out."
+  ],
+  "insurance_policies": [
+    {
+      "provider": "Example Life",
+      "policy_number": "EXAMPLE1234",
+      "premium_amount": 9000,
+      "due_dates": ["2027-04-10", "2027-06-10"],
+      "auto_pay": "Manual payment"
+    }
+  ],
+  "adjusted_living_essentials": {
+    "groceries_and_food": {
+      "staples_and_protein": 4000,
+      "fresh_vegetables_and_basics": 2000
+    },
+    "utilities_and_bills": {
+      "electricity_and_water": 1500,
+      "wifi_and_mobile": 500
+    },
+    "commute": {
+      "daily_transit": 1500
+    }
+  },
+  "alert_keywords": {
+    "staples_and_protein": ["grocer", "kirana", "provision", "supermarket"],
+    "fresh_vegetables_and_basics": ["vegetable", "fruit", "sabzi", "hopcoms"],
+    "electricity_and_water": ["electric", "power", "bescom", "mescom"],
+    "wifi_and_mobile": ["airtel", "jio", "vi", "vodafone"],
+    "daily_transit": ["metro", "bmtc", "ksrtc", "bus"]
+  },
+  "monthly_breakdown": [
+    {
+      "month": "Apr 2027",
+      "income": 50000,
+      "expenses": {
+        "home_support": 10000,
+        "rent": 12000,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 9000,
+        "insurance_sinking_fund_deposit": 0,
+        "insurance_seed_contribution": 2000
+      },
+      "insurance_sinking_fund": {
+        "seed_added": 0,
+        "premium_paid_from_fund": 0,
+        "ending_balance": 0
+      },
+      "monthly_surplus": 7000
+    },
+    {
+      "month": "May 2027",
+      "income": 50000,
+      "expenses": {
+        "home_support": 10000,
+        "rent": 12000,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 4000,
+        "insurance_seed_contribution": 1000
+      },
+      "insurance_sinking_fund": {
+        "seed_added": 3000,
+        "premium_paid_from_fund": 0,
+        "ending_balance": 7000
+      },
+      "monthly_surplus": 13000
+    },
+    {
+      "month": "Jun 2027",
+      "income": 50000,
+      "expenses": {
+        "home_support": 10000,
+        "rent": 12000,
+        "school_fees": 6000,
+        "living_essentials": 12000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 4000,
+        "insurance_seed_contribution": 0
+      },
+      "insurance_sinking_fund": {
+        "seed_added": 0,
+        "premium_paid_from_fund": 9000,
+        "ending_balance": 2000
+      },
+      "monthly_surplus": 6000,
+      "note": "School fees and the second premium are due this month."
+    },
+    {
+      "month": "Jul 2027",
+      "income": 50000,
+      "expenses": {
+        "home_support": 10000,
+        "rent": 12000,
+        "living_essentials": 10000,
+        "direct_insurance_payment": 0,
+        "insurance_sinking_fund_deposit": 4000,
+        "insurance_seed_contribution": 0
+      },
+      "insurance_sinking_fund": {
+        "seed_added": 0,
+        "premium_paid_from_fund": 0,
+        "ending_balance": 6000
+      },
+      "monthly_surplus": 14000
+    }
+  ]
+}

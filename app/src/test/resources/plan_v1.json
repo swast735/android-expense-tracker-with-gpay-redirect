@@ -1,0 +1,209 @@
+{
+  "currency": "INR",
+  "income": {
+    "monthly_take_home_salary": 63000,
+    "december_2026_carryover": 4438,
+    "january_2027_total_available_cash": 67438
+  },
+  "fixed_monthly_commitments": {
+    "home_support": 12000,
+    "gold_commitment": 5000,
+    "rent": 6500,
+    "subtotal": 23500
+  },
+  "insurance_policies": [
+    {
+      "provider": "Example Life",
+      "policy_number": "DEMO-1111A",
+      "frequency": "semi-annual",
+      "premium_amount": 30000,
+      "annual_total": 60000,
+      "due_dates": [
+        "January 7",
+        "July 7"
+      ]
+    },
+    {
+      "provider": "Sample Assurance",
+      "policy_number": "DEMO-2222B",
+      "frequency": "semi-annual",
+      "premium_amount": 24000,
+      "annual_total": 48000,
+      "due_dates": [
+        "March",
+        "September"
+      ]
+    }
+  ],
+  "insurance_summary": {
+    "total_annual_premium": 108000,
+    "exact_monthly_average": 9000.0,
+    "recommended_monthly_sinking_fund": 9000,
+    "one_time_seed_needed_for_march_lic": 8000,
+    "exact_march_shortfall_without_seed": 6000
+  },
+  "january_2027_plan": {
+    "total_available_cash": 67438,
+    "fixed_outflows": {
+      "premium": 30000,
+      "home_support": 12000,
+      "gold_commitment": 5000,
+      "rent": 6500,
+      "total": 53500
+    },
+    "balance_before_feb_reserve": 13938,
+    "carryover_scenarios": [
+      {
+        "scenario": "Original ₹10k reserve",
+        "carryover_to_feb": 10000,
+        "left_for_jan_living": 3938,
+        "feb_surplus_left": 22500
+      },
+      {
+        "scenario": "Exact ₹8k insurance seed",
+        "carryover_to_feb": 8000,
+        "left_for_jan_living": 5938,
+        "feb_surplus_left": 20500
+      },
+      {
+        "scenario": "Zero Jan carry-over (seed from Feb salary)",
+        "carryover_to_feb": 0,
+        "left_for_jan_living": 13938,
+        "feb_surplus_left": 12500
+      }
+    ],
+    "adjusted_living_essentials": {
+      "groceries_and_food": {
+        "staples_and_protein": 1700,
+        "fresh_vegetables_and_basics": 1400
+      },
+      "utilities_and_bills": {
+        "electricity_and_water": 1500,
+        "wifi_and_mobile": 500
+      },
+      "commute": {
+        "daily_transit": 900
+      },
+      "total": 6000
+    }
+  },
+  "sinking_fund_calendar_12_months": [
+    {
+      "month": "Jan 2027",
+      "monthly_deposit": 0,
+      "one_time_seed": 0,
+      "premium_due": 30000,
+      "ending_balance": 0,
+      "note": "Made-up"
+    },
+    {
+      "month": "Feb 2027",
+      "monthly_deposit": 9000,
+      "one_time_seed": 8000,
+      "premium_due": 0,
+      "ending_balance": 17000,
+      "note": "Made-up"
+    },
+    {
+      "month": "Mar 2027",
+      "monthly_deposit": 9000,
+      "one_time_seed": 0,
+      "premium_due": 24000,
+      "ending_balance": 2000,
+      "note": "Made-up"
+    },
+    {
+      "month": "Apr 2027",
+      "monthly_deposit": 9000,
+      "one_time_seed": 0,
+      "premium_due": 0,
+      "ending_balance": 11000,
+      "note": "Made-up"
+    },
+    {
+      "month": "May 2027",
+      "monthly_deposit": 9000,
+      "one_time_seed": 0,
+      "premium_due": 0,
+      "ending_balance": 20000,
+      "note": "Made-up"
+    },
+    {
+      "month": "Jun 2027",
+      "monthly_deposit": 9000,
+      "one_time_seed": 0,
+      "premium_due": 0,
+      "ending_balance": 29000,
+      "note": "Made-up"
+    },
+    {
+      "month": "Jul 2027",
+      "monthly_deposit": 9000,
+      "one_time_seed": 0,
+      "premium_due": 30000,
+      "ending_balance": 8000,
+      "note": "Made-up"
+    },
+    {
+      "month": "Aug 2027",
+      "monthly_deposit": 9000,
+      "one_time_seed": 0,
+      "premium_due": 0,
+      "ending_balance": 17000,
+      "note": "Made-up"
+    },
+    {
+      "month": "Sep 2027",
+      "monthly_deposit": 9000,
+      "one_time_seed": 0,
+      "premium_due": 24000,
+      "ending_balance": 2000,
+      "note": "Made-up"
+    },
+    {
+      "month": "Oct 2027",
+      "monthly_deposit": 9000,
+      "one_time_seed": 0,
+      "premium_due": 0,
+      "ending_balance": 11000,
+      "note": "Made-up"
+    },
+    {
+      "month": "Nov 2027",
+      "monthly_deposit": 9000,
+      "one_time_seed": 0,
+      "premium_due": 0,
+      "ending_balance": 20000,
+      "note": "Made-up"
+    },
+    {
+      "month": "Dec 2027",
+      "monthly_deposit": 9000,
+      "one_time_seed": 0,
+      "premium_due": 0,
+      "ending_balance": 29000,
+      "note": "Made-up"
+    },
+    {
+      "month": "Jan 2028",
+      "monthly_deposit": 9000,
+      "one_time_seed": 0,
+      "premium_due": 30000,
+      "ending_balance": 8000,
+      "note": "Made-up"
+    }
+  ],
+  "smoothed_monthly_budget_from_feb_2027": {
+    "monthly_take_home_salary": 63000,
+    "allocations": {
+      "home_support": 12000,
+      "insurance_sinking_fund": 9000,
+      "gold_commitment": 5000,
+      "rent": 6500,
+      "living_essentials": 10000
+    },
+    "total_outflows": 42500,
+    "monthly_surplus": 20500,
+    "savings_rate_percent": 32.5
+  }
+}
