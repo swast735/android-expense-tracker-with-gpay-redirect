@@ -121,7 +121,7 @@ class YearPlanTest : UiBase() {
         val mine = store.currentPlan()
         ui.runOnUiThread { store.importPlan(store.samplePlan()) }
         assertEquals(ym(4), store.plan.start); assertNull(store.state())
-        assertEquals(listOf(7000L, 13000L, 6000L, 14000L).map(::rupees), (4..7).map { store.plan.surplus(ym(it), 0) })
+        assertEquals(listOf(6000L, 12000L, 5000L, 13000L).map(::rupees), (4..7).map { store.plan.surplus(ym(it), 0) })
         assertTrue(store.plan.commitments(ym(6), 0).any { it.label == "School fees" }); assertFalse(store.plan.commitments(ym(7), 0).any { it.label == "School fees" })
         assertEquals(rupees(2000), store.plan.plannedFund(ym(6)))
         assertFalse("the sample is separate from your plan", "DEMO-1111A" in store.samplePlan() || "DEMO-2222B" in store.samplePlan())

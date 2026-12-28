@@ -20,6 +20,22 @@ data class DraftPolicy(
     val dues: String = "", val auto: Boolean = false, val raw: String = "{}",
 ) : Serializable
 
+data class DraftEmi(
+    val first: YearMonth, val id: String = "", val name: String = "", val amount: String = "", val count: String = "", val day: String = "",
+    val loan: String = "", val rate: String = "", val auto: Boolean = false, val raw: String = "{}",
+) : Serializable {
+    val instalments get() = count.trim().toIntOrNull()?.takeIf { it in 1..600 }
+
+    /** The instalment for the loan amount and yearly interest typed, to the nearest rupee; null until all three are there. */
+    fun workedOut(): Long? {
+        val p = Draft.amount(loan)?.takeIf { it > 0 } ?: return null
+        val n = instalments ?: return null
+        val r = (if (rate.isBlank()) 0.0 else rate.toDoubleOrNull()?.takeIf { it in 0.0..100.0 } ?: return null) / 1200
+        val each = if (r == 0.0) p.toDouble() / n else Math.pow(1 + r, n.toDouble()).let { p * r * it / (it - 1) }
+        return Math.round(each / 100) * 100
+    }
+}
+
 data class DraftMonth(
     val income: String = "", val limit: String = "", val fixed: List<DraftRow> = emptyList(), val fromFund: Boolean = false,
     val deposit: String = "", val aside: String = "", val intoFund: String = "", val note: String = "",
@@ -35,7 +51,7 @@ data class DraftMonth(
 /** The plan as a form. It is read from the plan's JSON and written back to it; parts the form doesn't show are kept. */
 data class Draft(
     val start: YearMonth, val categories: List<DraftRow> = emptyList(), val policies: List<DraftPolicy> = emptyList(),
-    val months: List<DraftMonth> = listOf(DraftMonth()), val raw: String = "{}",
+    val months: List<DraftMonth> = listOf(DraftMonth()), val raw: String = "{}", val emis: List<DraftEmi> = emptyList(),
 ) : Serializable {
     fun monthAt(i: Int): YearMonth = start.plusMonths(i.toLong())
 
@@ -45,10 +61,16 @@ data class Draft(
         n * (amount(p.premium) ?: 0)
     }
 
+    /** EMIs falling in month [i]. */
+    fun emi(i: Int): Long = emis.sumOf { e ->
+        val n = java.time.temporal.ChronoUnit.MONTHS.between(e.first, monthAt(i)) + 1
+        if (n in 1..(e.instalments ?: 0)) amount(e.amount) ?: 0 else 0
+    }
+
     fun left(i: Int): Long? = months[i].let { m ->
         val out = m.fixed.map { amount(it.amount) } + listOf(m.limit, m.deposit, m.aside).map(::amount)
         val income = amount(m.income)
-        if (income == null || null in out) null else income - out.sumOf { it!! } - m.premiumSplit(due(i)).first
+        if (income == null || null in out) null else income - out.sumOf { it!! } - m.premiumSplit(due(i)).first - emi(i)
     }
 
     /** Throws IllegalArgumentException with a readable reason when something is missing. */
@@ -84,6 +106,21 @@ data class Draft(
             // Kept in the file, so removing one policy doesn't shift another's history.
             val id = p.id.ifEmpty { generateSequence(0) { it + 1 }.map { "premium_$it" }.first { it !in taken }.also { taken += it } }
             o.put("id", id).put("provider", p.provider.trim()).put("policy_number", p.number.trim()).put("premium_amount", premium)
+        }))
+
+        val used = emis.map { it.id }.toMutableSet()
+        if (emis.isEmpty()) root.remove("emis") else root.put("emis", JSONArray(emis.map { e ->
+            val what = e.name.trim()
+            require(what.isNotEmpty()) { "An EMI has no name" }
+            val each = number(e.amount, "$what EMI")
+            require(amount(e.amount)!! > 0) { "$what: enter the monthly EMI" }
+            val o = JSONObject(e.raw)
+            if (e.day.isBlank()) o.remove("due_day") else o.put("due_day", requireNotNull(e.day.trim().toIntOrNull()?.takeIf { it in 1..31 }) { "$what: the due day should be between 1 and 31" })
+            for ((k, v) in listOf("loan_amount" to e.loan, "interest_rate" to e.rate)) if (v.isBlank()) o.remove(k) else o.put(k, number(v, "$what $k".replace('_', ' ')))
+            if (Plan.isAuto(o.optString("auto_pay")) != e.auto) o.put("auto_pay", if (e.auto) "Auto debit" else "Manual payment")
+            val id = e.id.ifEmpty { generateSequence(0) { it + 1 }.map { "emi_$it" }.first { it !in used }.also { used += it } }
+            o.put("id", id).put("name", what).put("amount", each).put("first_month", e.first.format(SHORT))
+                .put("instalments", requireNotNull(e.instalments) { "$what: enter how many instalments there are" })
         }))
 
         root.put("monthly_breakdown", JSONArray(months.mapIndexed { i, m ->
@@ -132,7 +169,7 @@ data class Draft(
     private fun checkNames(where: String, rows: List<DraftRow>) {
         rows.forEach { r ->
             require(r.name.isNotBlank()) { "$where: an amount has no name" }
-            require(r.newKey !in RESERVED && !r.newKey.startsWith("premium_")) { "$where: choose another name for \"${r.name.trim()}\"" }
+            require(r.newKey !in RESERVED && !r.newKey.startsWith("premium_") && !r.newKey.startsWith("emi_")) { "$where: choose another name for \"${r.name.trim()}\"" }
         }
         rows.groupBy { it.newKey.lowercase() }.values.firstOrNull { it.size > 1 }?.let { throw IllegalArgumentException("$where: \"${it[0].name.trim()}\" is there twice") }
     }
@@ -188,6 +225,10 @@ data class Draft(
                     )
                 },
                 root.toString(),
+                plan.emis.mapIndexed { i, e ->
+                    val o = root.getJSONArray("emis").getJSONObject(i)
+                    DraftEmi(e.first, e.id, e.label, typed(e.paise), e.count.toString(), e.day?.toString().orEmpty(), typed(o.paise("loan_amount")), typed(o.paise("interest_rate")), e.auto, o.toString())
+                },
             )
         }
 
@@ -197,6 +238,7 @@ data class Draft(
         private fun asYear(plan: Plan, given: JSONObject): JSONObject = JSONObject().apply {
             put("insurance_policies", given.getJSONArray("insurance_policies"))
             put(Plan.CATEGORIES, JSONObject().put("categories", JSONObject().also { o -> plan.essentials.forEach { o.put(it.id, plain(it.paise)) } }))
+            given.optJSONArray("emis")?.let { put("emis", it) }
             given.optJSONObject("alert_keywords")?.let { put("alert_keywords", it) }
             put("monthly_breakdown", JSONArray((0L until 12).map { i ->
                 val at = plan.start.plusMonths(i); val m = plan.month(at, plan.defaultScenario)!!

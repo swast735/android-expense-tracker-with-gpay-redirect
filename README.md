@@ -3,6 +3,7 @@
 Spend Guard: an offline Android budget app. You fill in a budget form or paste it as JSON. The app checks each payment against the budget, then opens Google Pay with the amount filled in. It has no internet permission, so everything stays on the phone.
 
 - Shows what is left this month and what is safe to spend today, with one ring per category
+- Keeps track of EMIs until the last instalment, and works out an EMI from the loan amount and interest
 - Blocks payments that go over the month's limit, with a reason and a wait for emergencies
 - Can pause or block payment and shopping apps when you open them directly
 - Can count spending elsewhere by reading payment alerts on the phone

@@ -30,7 +30,7 @@ private fun bucketName(store: Store, bucket: String): String {
         id == FLEXIBLE -> "Everything else"
         id == Plan.FUND_DEPOSIT || id == Plan.FUND_SEED -> store.commitments().firstOrNull { it.id == id }?.label ?: "Insurance fund"
         else -> store.plan.essentials.firstOrNull { it.id == id }?.label ?: store.plan.fixed.firstOrNull { it.id == id }?.label
-            ?: store.plan.policies.firstOrNull { it.id == id }?.provider ?: Plan.pretty(id)
+            ?: store.plan.policies.firstOrNull { it.id == id }?.provider ?: store.plan.emis.firstOrNull { it.id == id }?.label ?: Plan.pretty(id)
     }
 }
 

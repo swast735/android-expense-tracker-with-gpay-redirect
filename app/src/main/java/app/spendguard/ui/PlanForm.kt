@@ -72,13 +72,16 @@ fun PlanForm(store: Store, modifier: Modifier, onClose: () -> Unit, say: (String
             }
             LinkButton("+ Add insurance") { change(d.copy(policies = d.policies + DraftPolicy())) }
 
-            Heading("Months")
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Starts", Modifier.weight(1f))
-                IconButton({ change(d.copy(start = d.start.minusMonths(1))) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Start a month earlier") }
-                Text(d.start.format(FULL), Modifier.testTag("start"), style = MaterialTheme.typography.titleMedium)
-                IconButton({ change(d.copy(start = d.start.plusMonths(1))) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Start a month later") }
+            Heading("EMIs")
+            if (d.emis.isEmpty()) Quiet("For a loan, phone or card EMI. It ends by itself after the last instalment.")
+            d.emis.forEachIndexed { i, e ->
+                fun put(n: DraftEmi) = change(d.copy(emis = d.emis.toMutableList().also { it[i] = n }))
+                EmiPanel(e, i, ::put) { change(d.copy(emis = d.emis.filterIndexed { j, _ -> j != i })) }
             }
+            LinkButton("+ Add EMI") { change(d.copy(emis = d.emis + DraftEmi(d.monthAt(at)))) }
+
+            Heading("Months")
+            MonthStep("Starts", d.start, "start") { change(d.copy(start = it)) }
             Quiet("After the last month, its amounts repeat, so one month is enough if they're all the same.")
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
                 d.months.indices.forEach { i ->
@@ -119,6 +122,42 @@ private val SHORT = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH)
 private val FULL = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)
 
 @Composable
+private fun MonthStep(label: String, month: YearMonth, tag: String, onChange: (YearMonth) -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
+    Text(label, Modifier.weight(1f))
+    IconButton({ onChange(month.minusMonths(1)) }, Modifier.testTag(tag + "Back")) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "$label a month earlier") }
+    Text(month.format(FULL), Modifier.testTag(tag), style = MaterialTheme.typography.titleMedium)
+    IconButton({ onChange(month.plusMonths(1)) }, Modifier.testTag(tag + "Next")) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "$label a month later") }
+}
+
+@Composable
+private fun EmiPanel(e: DraftEmi, i: Int, put: (DraftEmi) -> Unit, onRemove: () -> Unit) = Panel {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Field(e.name, "EMI for, like Phone", "emi${i}name", Modifier.weight(1f)) { put(e.copy(name = it)) }
+            IconButton(onRemove) { Icon(Icons.Default.Close, "Remove ${e.name}", Modifier.size(18.dp), Mist) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Field(e.amount, "Each month", "emi${i}amount", Modifier.weight(1.4f), money = true) { put(e.copy(amount = it)) }
+            Field(e.count, "Instalments", "emi${i}count", Modifier.weight(1.2f), digits = 3) { put(e.copy(count = it)) }
+            Field(e.day, "Due day", "emi${i}day", Modifier.weight(1f), digits = 2) { put(e.copy(day = it)) }
+        }
+        MonthStep("First one", e.first, "emi${i}first") { put(e.copy(first = it)) }
+        e.instalments?.let { Quiet("Last one in ${e.first.plusMonths(it - 1L).format(FULL)}") }
+        Text("Don't know the EMI?", Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Field(e.loan, "Loan amount", "emi${i}loan", Modifier.weight(1.4f), money = true) { put(e.copy(loan = it)) }
+            Field(e.rate, "Interest % a year", "emi${i}rate", Modifier.weight(1.2f), percent = true) { put(e.copy(rate = it)) }
+        }
+        e.workedOut()?.let { each ->
+            val extra = each * e.instalments!! - Draft.amount(e.loan)!!
+            Quiet("Works out to ${each.inr()} a month" + (if (extra > 0) ", with ${extra.inr()} interest in all" else "") + ". Your bank's figure can differ slightly.")
+            if (Draft.amount(e.amount) != each) LinkButton("Use ${each.inr()}") { put(e.copy(amount = (each / 100).toString())) }
+        }
+        Choice("Paid automatically by the bank", e.auto, "emi${i}auto") { put(e.copy(auto = it)) }
+    }
+}
+
+@Composable
 private fun MonthPanel(d: Draft, at: Int, change: (Draft) -> Unit) = Panel {
     val m = d.months[at]
     fun put(n: DraftMonth) = change(d.copy(months = d.months.toMutableList().also { it[at] = n }))
@@ -138,6 +177,7 @@ private fun MonthPanel(d: Draft, at: Int, change: (Draft) -> Unit) = Panel {
             val names = m.fixed.zip(rows).filter { (a, b) -> rows.size == m.fixed.size && a.key.isNotEmpty() && a.key == b.key && a.name != b.name }.associate { (_, b) -> b.key to b.name }
             change(d.copy(months = d.months.mapIndexed { i, x -> if (i == at) x.copy(fixed = rows) else x.copy(fixed = x.fixed.map { r -> names[r.key]?.let { r.copy(name = it) } ?: r }) }))
         }
+        d.emi(at).takeIf { it > 0 }?.let { Quiet("EMIs this month: ${it.inr()}") }
         if (d.policies.isNotEmpty() || listOf(m.deposit, m.aside, m.intoFund).any { it.isNotEmpty() }) {
             Text("Insurance", style = MaterialTheme.typography.titleSmall)
             val due = d.due(at)
@@ -168,15 +208,15 @@ private fun Rows(tag: String, rows: List<DraftRow>, hint: String, add: String, o
 }
 
 @Composable
-private fun Choice(text: String, on: Boolean, onChange: (Boolean) -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
+private fun Choice(text: String, on: Boolean, tag: String = "", onChange: (Boolean) -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
     Text(text, Modifier.weight(1f).padding(end = 8.dp))
-    Switch(on, onChange, Modifier.testTag(text.takeLast(4)))
+    Switch(on, onChange, Modifier.testTag(tag))
 }
 
 @Composable
-private fun Field(value: String, label: String, tag: String, modifier: Modifier, money: Boolean = false, lines: Int = 1, onChange: (String) -> Unit) = OutlinedTextField(
-    value, { t -> onChange(if (money) t.filter { it.isDigit() || it == '.' }.take(12) else t) }, modifier.testTag(tag),
+private fun Field(value: String, label: String, tag: String, modifier: Modifier, money: Boolean = false, lines: Int = 1, digits: Int = 0, percent: Boolean = false, onChange: (String) -> Unit) = OutlinedTextField(
+    value, { t -> onChange(if (money || percent) t.filter { it.isDigit() || it == '.' }.take(12) else if (digits > 0) t.filter { it.isDigit() }.take(digits) else t) }, modifier.testTag(tag),
     label = { Text(label, maxLines = 1) }, singleLine = lines == 1, maxLines = lines, prefix = if (money) { { Text("₹") } } else null,
     isError = money && Draft.amount(value) == null, textStyle = MaterialTheme.typography.bodyLarge,
-    keyboardOptions = if (money) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+    keyboardOptions = if (digits > 0) KeyboardOptions(keyboardType = KeyboardType.Number) else if (money || percent) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
 )

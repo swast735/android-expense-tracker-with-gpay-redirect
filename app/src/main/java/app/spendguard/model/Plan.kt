@@ -14,6 +14,13 @@ data class DueDate(val month: Month, val day: Int?)
 /** [auto]: a standing instruction pays it, so paying again from here would be a double payment. */
 data class Policy(val id: String, val provider: String, val number: String, val premium: Long, val dues: List<DueDate>, val auto: Boolean = false)
 
+/** A loan paid in equal monthly instalments. It ends by itself after the last one. */
+data class Emi(val id: String, val label: String, val paise: Long, val first: YearMonth, val count: Int, val day: Int?, val auto: Boolean = false) {
+    val last: YearMonth get() = first.plusMonths(count - 1L)
+    /** Which instalment falls in [month], or null when none does. */
+    fun number(month: YearMonth): Int? = (ChronoUnit.MONTHS.between(first, month) + 1).toInt().takeIf { it in 1..count }
+}
+
 /** How much of the first month to hold back. The yearly format fixes this, so it has just one. */
 data class Scenario(val name: String, val carry: Long)
 
@@ -48,6 +55,7 @@ class Plan(
     val keywords: Map<String, List<String>> = emptyMap(),
     /** The year's savings as stated in the JSON. */
     val yearSavings: Long? = null,
+    val emis: List<Emi> = emptyList(),
 ) {
     val essentials: List<Envelope> = months.flatMap { it.essentials }.distinctBy { it.id }
     val hasFund = policies.isNotEmpty() || months.any { it.deposit > 0 || it.seed > 0 }
@@ -99,6 +107,13 @@ class Plan(
                 ).joinToString(", "),
                 p.auto,
             ))
+        }
+        for (e in emis) e.number(month)?.let { n ->
+            val rest = (e.count - n) * e.paise
+            add(Commitment(e.id, e.label, e.paise, Kind.PAY, e.day?.let { month.atDay(minOf(it, month.lengthOfMonth())) }, listOfNotNull(
+                "EMI $n of ${e.count}", if (rest > 0) "${rest.inr()} left after this" else "the last one",
+                if (e.auto) "taken automatically, so don't pay it yourself" else null,
+            ).joinToString(", "), e.auto))
         }
         m.fixed.forEach { add(Commitment(it.id, it.label, it.paise, Kind.PAY)) }
         if (m.holdBack > 0) add(Commitment("carry", if (yearly) pretty(SEED_ASIDE) else "Hold back for next month", m.holdBack, Kind.RESERVE, note = if (yearly) "Kept for next month, don't spend it" else "Don't spend this"))
@@ -194,6 +209,21 @@ class Plan(
             return DueDate(Month.valueOf(parts[0].uppercase()), parts.getOrNull(1)?.toInt())
         }
 
+        private fun emis(root: JSONObject): List<Emi> {
+            val a = root.optJSONArray("emis") ?: return emptyList()
+            return (0 until a.length()).map { i ->
+                val o = a.getJSONObject(i); val name = o.getString("name").trim()
+                val count = o.getInt("instalments"); val day = if (o.has("due_day")) o.getInt("due_day") else null
+                require(o.money("amount") > 0) { "EMI \"$name\" has no amount" }
+                require(count in 1..600) { "EMI \"$name\": instalments should be between 1 and 600" }
+                require(day == null || day in 1..31) { "EMI \"$name\": due_day should be between 1 and 31" }
+                val first = try { YearMonth.parse(o.getString("first_month").trim(), MONTH) } catch (e: java.time.DateTimeException) {
+                    throw IllegalArgumentException("EMI \"$name\": write first_month like Jan 2027", e)
+                }
+                Emi(o.optString("id").ifEmpty { "emi_$i" }, name, o.money("amount"), first, count, day, isAuto(o.optString("auto_pay")))
+            }
+        }
+
         private fun parseYear(root: JSONObject): Plan {
             val rows = root.getJSONArray("monthly_breakdown").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
             require(rows.isNotEmpty()) { "\"monthly_breakdown\" is empty" }
@@ -227,7 +257,7 @@ class Plan(
             val year = root.optJSONObject("annual_summary") ?: JSONObject()
             val plan = Plan(
                 dates[0], year.keys().asSequence().firstOrNull { CARRYOVER.matches(it) }?.let { year.money(it) } ?: 0,
-                policies, listOf(Scenario("Plan", months[0].holdBack)), 0, true, months, keywords(root), year.signed("total_unallocated_surplus"))
+                policies, listOf(Scenario("Plan", months[0].holdBack)), 0, true, months, keywords(root), year.signed("total_unallocated_surplus"), emis(root))
             val spare = plan.workedOutSurplus(dates[0], 0)
             require(spare >= 0) { "${names[0]} spends ${(-spare).inr()} more than it has" }
             return plan
@@ -265,7 +295,7 @@ class Plan(
                 listOf(
                     MonthPlan(cash, first.money("balance_before_feb_reserve"), fixed, direct, 0, 0, 0, 0, split),
                     regular.copy(seed = summary.money("one_time_seed_needed_for_march_lic")), regular,
-                ), keywords(root))
+                ), keywords(root), emis = emis(root))
         }
 
         private fun keywords(root: JSONObject): Map<String, List<String>> {

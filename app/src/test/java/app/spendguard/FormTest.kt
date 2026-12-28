@@ -3,6 +3,7 @@ package app.spendguard
 import android.content.Context
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.*
+import app.spendguard.capture.Alert
 import app.spendguard.data.Store
 import app.spendguard.model.*
 import app.spendguard.ui.App
@@ -116,5 +117,40 @@ class FormTest : UiBase() {
         assertTrue("another name" in refused(ok.copy(categories = listOf(DraftRow(name = "flexible", amount = "1")))))
         for (bad in listOf("7", "32 Jan", "7 Foo", "7 8 Jan", "30 Feb")) assertTrue(bad, "isn't a date" in refused(ok.copy(policies = listOf(DraftPolicy(provider = "X", premium = "1", dues = bad)))))
         assertTrue("due date" in refused(ok.copy(policies = listOf(DraftPolicy(provider = "X", premium = "1")))))
+    }
+
+    @Test fun emisRunAndEnd() {
+        val j = JSONObject(file("plan_year.json")).put("emis", org.json.JSONArray("""[{"name":"Phone","amount":1000,"first_month":"Nov 2026","instalments":4,"due_day":31,"auto_pay":"Auto debit"},{"name":"Bike","amount":2500.5,"first_month":"March 2027","instalments":24}]"""))
+        store.importPlan(j.toString()); val p = store.plan
+        fun emi(m: YearMonth) = p.commitments(m, 0).filter { it.id.startsWith("emi_") }
+        val jan = emi(ym(1)).single(); assertEquals("Phone", jan.label); assertTrue(jan.auto); assertEquals("2027-01-31", jan.due.toString()); assertTrue(jan.note, "EMI 3 of 4, ₹1,000 left" in jan.note)
+        assertEquals("2027-02-28", emi(ym(2)).single().due.toString()); assertTrue("the last one" in emi(ym(2)).single().note)
+        assertEquals(listOf("Bike"), emi(ym(3)).map { it.label }); assertNull(emi(ym(3)).single().due)
+        assertEquals("goes on after the plan's last month", 1, emi(ym(2, 2029)).size); assertTrue(emi(ym(3, 2029)).isEmpty())
+        assertEquals(rupees(20500) - 250050, p.workedOutSurplus(ym(6), 0)); assertEquals("living money is separate", rupees(10000), p.budget(ym(6), 0)!!.cap)
+        same(Plan.parse(Draft.from(j.toString()).toJson()), Plan.parse(Draft.from(Draft.from(j.toString()).toJson()).toJson()))
+        ui.runOnUiThread { store.capture(Alert(rupees(1000), "NBFC", null), "x", at(12)) }; assertEquals("emi_0", store.expenses.single().commitmentId)
+        for ((k, v) in listOf("amount" to 0, "instalments" to 0, "due_day" to 32, "first_month" to "soon")) {
+            val bad = JSONObject(j.toString()).also { it.getJSONArray("emis").getJSONObject(0).put(k, v) }
+            assertTrue(k, "EMI \"Phone\"" in runCatching { store.importPlan(bad.toString()) }.exceptionOrNull()!!.message!!)
+        }
+    }
+
+    @Test fun emiCalculator() {
+        fun e(loan: String, rate: String, n: String) = DraftEmi(ym(1), loan = loan, rate = rate, count = n).workedOut()
+        assertEquals("standard textbook figure", rupees(8885), e("100000", "12", "12")); assertEquals(rupees(43391), e("5000000", "8.5", "240"))
+        assertEquals("no-cost EMI", rupees(2500), e("30000", "", "12")); assertEquals(rupees(2500), e("30000", "0", "12"))
+        for (x in listOf(e("", "12", "12"), e("1000", "12", ""), e("1000", "1.2.3", "12"), e("1000", "12", "0"))) assertNull(x)
+    }
+
+    @Test fun addAnEmiInTheForm() {
+        tap("Settings"); ui.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Edit in a form")); tap("Edit in a form")
+        tap("+ Add EMI"); tap("Save plan"); assertTrue(sees("An EMI has no name"))
+        put("emi0name", "Phone"); put("emi0count", "12"); put("emi0day", "5"); put("emi0loan", "30000"); put("emi0rate", "14"); assertTrue(sees("Works out to ₹2,694 a month")); assertTrue(sees("Last one in December 2027"))
+        tap("Use ₹2,694"); ui.onNodeWithTag("emi0firstBack").performScrollTo().performClick(); ui.waitForIdle(); ui.onNodeWithTag("emi0name").performScrollTo(); shot("form_emi")
+        ui.onNodeWithTag("income").performScrollTo(); assertTrue(sees("EMIs this month: ₹2,694")); tap("Save plan")
+        assertEquals(rupees(6500 - 2694), store.plan.surplus(ym(1), 0)); assertEquals(ym(11), store.plan.emis.single().last)
+        ui.mainClock.advanceTimeBy(6000); tap("Fixed"); assertTrue(sees("EMI 2 of 12, ₹26,940 left after this")); shot("fixed_emi")
+        val again = Draft.from(store.planText()!!).emis.single(); assertEquals("30000", again.loan); assertEquals("14", again.rate)
     }
 }

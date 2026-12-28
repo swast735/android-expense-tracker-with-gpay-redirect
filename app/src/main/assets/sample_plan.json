@@ -10,7 +10,8 @@
     "due_dates: 2027-04-10. A premium is due on that date every year.",
     "In a month with a premium, direct_insurance_payment plus premium_paid_from_fund must equal the premiums due.",
     "insurance_seed_contribution puts money aside; seed_added moves it into the insurance fund.",
-    "auto_pay: write Standing Instruction if it is paid automatically, and the app won't offer to pay it.",
+    "emis: loans paid in equal instalments. first_month is the month of instalment 1, even if it is before the plan starts. It ends by itself after the last one. due_day and auto_pay are optional.",
+    "auto_pay: write Standing Instruction or Auto debit if it is paid automatically, and the app won't offer to pay it.",
     "Optional in each month: monthly_surplus and note. In insurance_sinking_fund: ending_balance. The app shows them exactly as written, and works out the amounts if you leave them out."
   ],
   "insurance_policies": [
@@ -20,6 +21,16 @@
       "premium_amount": 9000,
       "due_dates": ["2027-04-10", "2027-06-10"],
       "auto_pay": "Manual payment"
+    }
+  ],
+  "emis": [
+    {
+      "name": "Phone",
+      "amount": 1000,
+      "first_month": "Mar 2027",
+      "instalments": 6,
+      "due_day": 5,
+      "auto_pay": "Auto debit"
     }
   ],
   "adjusted_living_essentials": {
@@ -59,7 +70,7 @@
         "premium_paid_from_fund": 0,
         "ending_balance": 0
       },
-      "monthly_surplus": 7000
+      "monthly_surplus": 6000
     },
     {
       "month": "May 2027",
@@ -77,7 +88,7 @@
         "premium_paid_from_fund": 0,
         "ending_balance": 7000
       },
-      "monthly_surplus": 13000
+      "monthly_surplus": 12000
     },
     {
       "month": "Jun 2027",
@@ -96,7 +107,7 @@
         "premium_paid_from_fund": 9000,
         "ending_balance": 2000
       },
-      "monthly_surplus": 6000,
+      "monthly_surplus": 5000,
       "note": "School fees and the second premium are due this month."
     },
     {
@@ -115,7 +126,7 @@
         "premium_paid_from_fund": 0,
         "ending_balance": 6000
       },
-      "monthly_surplus": 14000
+      "monthly_surplus": 13000
     }
   ]
 }
