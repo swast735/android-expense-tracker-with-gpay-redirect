@@ -72,7 +72,7 @@ private fun BeforeStart(store: Store) = Panel {
     Text("Your plan starts ${start.format(DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH))}", style = MaterialTheme.typography.titleLarge)
     Spacer(Modifier.height(6.dp))
     val b = store.plan.budget(store.plan.start, store.scenario)!!
-    Text("Limits and app pauses switch on that day, with ${b.cap.inr()} for the month. Until then you can pay and record, but nothing is blocked.")
+    Text("Limits switch on that day, with ${b.cap.inr()} for the month. Until then you can pay and record, but nothing is blocked.")
     if (store.plan.openingCarry > 0) {
         Spacer(Modifier.height(10.dp))
         Text("The plan counts on ${store.plan.openingCarry.inr()} still being in your account that day. Don't spend it.", color = Amber)

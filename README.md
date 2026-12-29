@@ -13,7 +13,9 @@ An offline Android app that checks each payment against your budget, then opens 
 
 <img src="docs/images/demo.gif" width="260" alt="Demo: the Today rings, paying, a blocked payment, fixed payments, the EMI form and setting up a plan">
 
-[What it does](#what-it-does) · [Screens](#screens) · [Get started](#get-started) · [Your plan](#your-plan) · [Privacy](#privacy) · [Questions](#questions) · [For developers](#for-developers)
+**[Download the app](https://github.com/swast735/android-expense-tracker-with-gpay-redirect/releases/latest)**
+
+[What it does](#what-it-does) · [Screens](#screens) · [Install](#install) · [Get started](#get-started) · [Your plan](#your-plan) · [Privacy](#privacy) · [Questions](#questions) · [For developers](#for-developers)
 
 </div>
 
@@ -26,8 +28,8 @@ An offline Android app that checks each payment against your budget, then opens 
 | **Scan & pay** | Scan a UPI QR code, pick a category, and Google Pay opens with the amount. |
 | **EMIs** | Tracks each loan to its last instalment, and works out an EMI from the loan amount and interest. |
 | **Fixed payments and insurance** | Rent, support and premiums stay separate from your spending money. |
-| **Pauses spending apps** | Opening Google Pay or a shopping app directly shows what you have left first. |
-| **Counts spending elsewhere** | Reads bank and UPI alerts on the phone, and asks you to check them. |
+| **Pauses spending apps** (full edition) | Opening Google Pay or a shopping app directly shows what you have left first. |
+| **Counts spending elsewhere** (full edition) | Reads bank and UPI alerts on the phone, and asks you to check them. |
 
 ### What happens when you pay
 
@@ -65,11 +67,61 @@ flowchart TD
 
 All figures in the pictures are made up.
 
+## Install
+
+You need Android 8.0 or later. Both editions are on the [releases page](https://github.com/swast735/android-expense-tracker-with-gpay-redirect/releases/latest).
+
+| | Standard | Full |
+|---|:---:|:---:|
+| File | `SpendGuard-x.y.apk` | `SpendGuard-x.y-full.apk` |
+| Limits, Scan & pay, EMIs, fixed payments | Yes | Yes |
+| Pauses other apps | No | Yes |
+| Reads payment alerts | No | Yes |
+| Installs from a browser download | Yes, with a prompt | Play Protect may block it |
+
+**Most people should choose Standard.** Either edition installs over the other and keeps your data.
+
+1. Download the APK on your phone and open it.
+2. If Android asks, allow your browser or file manager to install unknown apps.
+3. If Play Protect offers to scan the app, let it. This is normal for an app that isn't on the Play Store.
+
+<details>
+<summary><b>Why Play Protect may block the full edition</b></summary>
+<br>
+
+The full edition needs accessibility access to pause apps, and notification access to read payment alerts. Scam apps misuse the same two permissions, so in some countries, including India, Play Protect blocks apps that declare them when they come from a browser, a chat app or a file manager.
+
+If you have a computer, you can install it with [adb](https://developer.android.com/tools/adb) instead:
+
+```bash
+adb install -r SpendGuard-x.y-full.apk
+```
+
+Please don't turn Play Protect off to install it. Use the standard edition.
+
+</details>
+
+<details>
+<summary><b>"App not installed"</b></summary>
+<br>
+
+This usually means the phone has a copy signed with a different key, such as one you built yourself, or a newer version. Uninstalling the old copy fixes it but **erases your plan and history**, so copy your plan's JSON and export your history first.
+
+</details>
+
+<details>
+<summary><b>Android asks for a verified developer</b></summary>
+<br>
+
+Google is starting to require registered developers for apps from outside the Play Store. It began in a few countries in September 2026 and is due to expand worldwide from 2027. This app isn't registered yet. Where the rule applies, Android's advanced flow or `adb` can still install it.
+
+</details>
+
 ## Get started
 
-1. [Build the app](#for-developers) and install the APK on your phone.
+1. [Install the app](#install).
 2. Open it and tap **Fill in a form**, or paste your plan as JSON. Tap **Show sample** to see an example first.
-3. In **Settings**, turn on **Pause spending apps** and **Read payment alerts** if you want them. Both are optional.
+3. In the full edition, turn on **Pause spending apps** and **Read payment alerts** in **Settings** if you want them. Both are optional.
 4. Make a small payment first, such as ₹1, to check that Google Pay accepts it.
 
 > [!IMPORTANT]
@@ -180,8 +232,8 @@ See the full example in [`sample_plan.json`](app/src/main/assets/sample_plan.jso
 ## Privacy
 
 - **No internet permission.** Android itself stops the app from going online, and [a test](app/src/test/java/app/spendguard/ScreensTest.kt) checks that it stays that way.
-- **Pausing apps** only sees which app was opened, not what is on the screen.
-- **Payment alerts** are read on the phone. The app keeps only what it recognises as a payment.
+- **Pausing apps** (full edition) only sees which app was opened, not what is on the screen.
+- **Payment alerts** (full edition) are read on the phone. The app keeps only what it recognises as a payment.
 - **Your data** stays in the app's private storage. Uninstalling erases it.
 
 ## Questions
@@ -225,8 +277,8 @@ You need JDK 17 or later and Android SDK 36, with `sdk.dir` set in `local.proper
 ```bash
 git clone https://github.com/swast735/android-expense-tracker-with-gpay-redirect.git
 cd android-expense-tracker-with-gpay-redirect
-./gradlew :app:testDebugUnitTest    # run the tests
-./gradlew :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk
+./gradlew :app:testStandardDebugUnitTest :app:testFullDebugUnitTest    # run the tests
+./gradlew :app:assembleRelease    # both editions, in app/build/outputs/apk
 ```
 
 <details>
@@ -250,7 +302,7 @@ Git ignores both files, so keep your own backup. Without them, builds use your c
 <summary><b>Where things are</b></summary>
 <br>
 
-Under [`app/src/main/java/app/spendguard`](app/src/main/java/app/spendguard):
+Code for both editions is under [`app/src/main/java/app/spendguard`](app/src/main/java/app/spendguard):
 
 | Folder | What it holds |
 |---|---|
@@ -258,8 +310,9 @@ Under [`app/src/main/java/app/spendguard`](app/src/main/java/app/spendguard):
 | [`ui/`](app/src/main/java/app/spendguard/ui) | Screens, in Jetpack Compose |
 | [`upi/`](app/src/main/java/app/spendguard/upi) | UPI links, QR codes and replies |
 | [`capture/`](app/src/main/java/app/spendguard/capture) | Turns bank and UPI alerts into expenses |
-| [`guard/`](app/src/main/java/app/spendguard/guard) | Pauses or blocks chosen apps |
 | [`data/`](app/src/main/java/app/spendguard/data) | Storage |
+
+Only the full edition has [`app/src/full`](app/src/full), which pauses apps and listens for payment alerts. [`app/src/standard`](app/src/standard) replaces that part of Settings.
 
 </details>
 

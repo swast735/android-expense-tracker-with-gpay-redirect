@@ -1,6 +1,3 @@
 <resources>
     <string name="app_name">Spend Guard</string>
-    <string name="guard_label">Spend Guard: pause spending apps</string>
-    <string name="guard_description">Shows a pause screen when you open a payment or shopping app. It only learns which app was opened. It cannot read your screen, and nothing leaves your phone.</string>
-    <string name="capture_label">Spend Guard: read payment alerts</string>
 </resources>

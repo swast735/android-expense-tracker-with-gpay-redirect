@@ -13,8 +13,8 @@ android {
         applicationId = "app.spendguard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "2.3"
+        versionCode = 8
+        versionName = "2.4"
     }
     // Your own signing key, kept out of git: see "Signing" in the README. Without it, builds use the
     // debug key, and those won't install over an app signed with another key.
@@ -25,8 +25,15 @@ android {
             storePassword = p.getProperty("storePassword")
             keyAlias = p.getProperty("keyAlias")
             keyPassword = p.getProperty("keyPassword")
+            enableV3Signing = true
         }
     } ?: signingConfigs.getByName("debug")
+    // Both editions are the same app to Android, so either installs over the other and keeps its data.
+    flavorDimensions += "edition"
+    productFlavors {
+        create("standard") { isDefault = true }
+        create("full")
+    }
     buildTypes {
         debug { signingConfig = own }
         release { signingConfig = own }
