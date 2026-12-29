@@ -48,7 +48,7 @@ class FormTest : UiBase() {
     @Test fun createFromNothing() {
         app.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().remove("plan").commit()
         val s = Store(app).also { it.clock = store.clock }
-        ui.runOnUiThread { ui.activity.setContent { AppTheme { App(s, 1) } } }; ui.waitForIdle(); shot("form_setup")
+        ui.runOnUiThread { ui.activity.setContent { AppTheme { App(s, app.lock, 1) } } }; ui.waitForIdle(); shot("form_setup")
         tap("Fill in a form"); assertTrue(sees("Create your plan")); assertTrue(sees("January 2027"))
         tap("Save plan"); assertTrue(sees("Jan 2027: enter the income")); assertFalse(s.hasPlan)
         tap("+ Add category"); put("cat0name", "Food"); put("cat0amount", "4000"); tap("+ Add category"); put("cat1name", "Pet care"); put("cat1amount", "1500.50")

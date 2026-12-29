@@ -234,6 +234,7 @@ See the full example in [`sample_plan.json`](app/src/main/assets/sample_plan.jso
 - **No internet permission.** Android itself stops the app from going online, and [a test](app/src/test/java/app/spendguard/ScreensTest.kt) checks that it stays that way.
 - **Pausing apps** (full edition) only sees which app was opened, not what is on the screen.
 - **Payment alerts** (full edition) are read on the phone. The app keeps only what it recognises as a payment.
+- **App lock** is optional. Turn it on in **Settings** to ask for your fingerprint or phone PIN after a minute away. It also blocks screenshots and hides your amounts in recent apps. Android does the check, so the app never sees your fingerprint or PIN.
 - **Your data** stays in the app's private storage. Uninstalling erases it.
 
 ## Questions

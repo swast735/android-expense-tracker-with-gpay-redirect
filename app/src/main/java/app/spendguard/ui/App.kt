@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 enum class Tab(val label: String) { TODAY("Today"), FIXED("Fixed"), HISTORY("History"), SETTINGS("Settings") }
 
 @Composable
-fun App(store: Store, visit: Int) {
+fun App(store: Store, lock: AppLock, visit: Int) {
     val context = LocalContext.current
     var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
     var spending by rememberSaveable { mutableStateOf(false) }
@@ -122,7 +122,7 @@ fun App(store: Store, visit: Int) {
             Tab.TODAY -> TodayScreen(store, visit, m, { scanFirst = it; spending = true }, ::openGpay)
             Tab.FIXED -> FixedScreen(store, visit, m) { fixedId = it; scanFirst = false; spending = true }
             Tab.HISTORY -> HistoryScreen(store, m)
-            Tab.SETTINGS -> SettingsScreen(store, visit, m.consumeWindowInsets(pad).imePadding(), { form = true }, ::say)
+            Tab.SETTINGS -> SettingsScreen(store, lock, visit, m.consumeWindowInsets(pad).imePadding(), { form = true }, ::say)
         }
     }
 }

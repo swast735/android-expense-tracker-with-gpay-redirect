@@ -3,6 +3,7 @@ package app.spendguard.ui
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
@@ -27,10 +28,15 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun SettingsScreen(store: Store, visit: Int, modifier: Modifier, onForm: () -> Unit, say: (String) -> Unit) {
+fun SettingsScreen(store: Store, lock: AppLock, visit: Int, modifier: Modifier, onForm: () -> Unit, say: (String) -> Unit) {
     // Kept outside key(visit): you may leave to copy the JSON from another app.
     var json by rememberSaveable { mutableStateOf("") }
     var problem by rememberSaveable { mutableStateOf<String?>(null) }
+    val activity = LocalActivity.current
+    val ask = rememberOwnerCheck(lock, if (lock.on) "Turn off app lock" else "Turn on app lock") {
+        store.changeLock(!lock.on); lock.unlock(); activity?.hideContents(lock.on)
+        say(if (lock.on) "App lock is on." else "App lock is off.")
+    }
     key(visit) {
     val context = LocalContext.current
     fun open(action: String, data: Uri? = null) = try { context.startActivity(Intent(action, data)) } catch (_: ActivityNotFoundException) { say("Your phone doesn't offer that settings page.") }
@@ -45,6 +51,7 @@ fun SettingsScreen(store: Store, visit: Int, modifier: Modifier, onForm: () -> U
     val export = rememberLauncherForActivityResult(CreateDocument("text/csv")) { save(it, store.csv()) }
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold) }
+        item { LockSetting(store, lock) { if (!ask()) say("This phone can't check your screen lock.") } }
         item { WatchSettings(store, ::open) }
         item {
             val plan = store.plan

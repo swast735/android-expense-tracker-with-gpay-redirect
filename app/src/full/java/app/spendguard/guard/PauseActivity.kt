@@ -32,6 +32,8 @@ class PauseActivity : ComponentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
         super.onCreate(savedInstanceState)
         val store = (application as SpendGuardApp).store
+        val hidden = (application as SpendGuardApp).lock.on
+        hideContents(hidden)
         val state = store.state()
         if (state == null) { finish(); return }
         val pkg = intent.getStringExtra(APP).orEmpty()
@@ -40,7 +42,7 @@ class PauseActivity : ComponentActivity() {
         setContent {
             AppTheme {
                 BackHandler { home() }
-                PauseScreen(app, state, ::home, {
+                PauseScreen(app, state, hidden, ::home, {
                     startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish()
                 }) { store.grantPass(); finish() }
             }
@@ -50,15 +52,17 @@ class PauseActivity : ComponentActivity() {
 }
 
 @Composable
-fun PauseScreen(app: String, s: MonthState, onHome: () -> Unit, onPayHere: () -> Unit, onContinue: () -> Unit) {
+fun PauseScreen(app: String, s: MonthState, hidden: Boolean, onHome: () -> Unit, onPayHere: () -> Unit, onContinue: () -> Unit) {
     val blocked = s.left <= 0
     Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Spacer(Modifier.height(20.dp))
         Text(if (blocked) "$app is blocked" else "Before you open $app", style = MaterialTheme.typography.headlineMedium)
-        Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), Alignment.Center) {
+        // With the app lock on, whoever holds the phone shouldn't learn the amounts from here.
+        if (!hidden) Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), Alignment.Center) {
             Orbit(s, 240.dp) { OrbitAmount(kotlin.math.abs(s.left).inr(), if (s.left < 0) "over your limit" else "left this month", if (blocked) Alarm else Ice, 26) }
         }
-        if (blocked) Text("This month's living money is gone. ${s.spent.inr()} of ${s.budget.cap.inr()} is spent.")
+        if (hidden) Text(if (blocked) "This month's living money is gone." else "Unlock Spend Guard to see what you have left.")
+        else if (blocked) Text("This month's living money is gone. ${s.spent.inr()} of ${s.budget.cap.inr()} is spent.")
         else Readout("Safe to spend today", wholeRupees(s.leftToday.coerceAtLeast(0)).inr())
         Spacer(Modifier.height(12.dp))
         Button(onHome, Modifier.fillMaxWidth().height(46.dp)) { Text("Leave it") }

@@ -138,6 +138,10 @@ class Store(private val context: Context) {
         get() = prefs.getLong("inflight", 0)
         set(v) = prefs.edit().putLong("inflight", v).apply()
 
+    var appLock by mutableStateOf(prefs.getBoolean("lock", false))
+        private set
+    fun changeLock(on: Boolean) { prefs.edit().putBoolean("lock", on).apply(); appLock = on }
+
     /** Until this time guarded apps open without a pause. */
     var passUntil: Long
         get() = prefs.getLong("pass", 0)

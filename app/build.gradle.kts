@@ -13,8 +13,8 @@ android {
         applicationId = "app.spendguard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "2.4"
+        versionCode = 9
+        versionName = "2.5"
     }
     // Your own signing key, kept out of git: see "Signing" in the README. Without it, builds use the
     // debug key, and those won't install over an app signed with another key.
