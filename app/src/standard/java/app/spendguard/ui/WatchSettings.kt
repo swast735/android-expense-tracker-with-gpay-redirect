@@ -13,3 +13,10 @@ fun WatchSettings(store: Store, open: (String, Uri?) -> Unit) = Panel {
     Text("Standard edition", style = MaterialTheme.typography.titleMedium)
     Quiet("Limits apply to payments you make or record here. Pausing other apps and reading payment alerts are only in the full edition, on the project's GitHub page. It installs over this one and keeps your data.")
 }
+
+/** Nothing here watches other apps, so there is nothing to agree to or explain. */
+@Composable
+@Suppress("UNUSED_PARAMETER")
+fun WatchReminder(store: Store) = Unit
+
+val WATCH_NOTICE = emptyList<Pair<String, String>>()

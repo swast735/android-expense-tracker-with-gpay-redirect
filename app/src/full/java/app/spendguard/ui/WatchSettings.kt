@@ -39,8 +39,13 @@ fun WatchSettings(store: Store, open: (String, Uri?) -> Unit) {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Toggle("Pause spending apps", guardOn(context), "Opening Google Pay or a shopping app directly shows what you have left first. When the month's money is gone, the app is blocked.") { open(Settings.ACTION_ACCESSIBILITY_SETTINGS, null) }
-        Toggle("Read payment alerts", captureOn(context), "Bank messages and UPI notifications are read on this phone, so spending elsewhere is counted too.") { open("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS", null) }
+        Watch.entries.forEach { w ->
+            val allowed = w.allowed(context); val agreed = w.key in store.agreed
+            Toggle(w, allowed && agreed, if (allowed && !agreed) "Android allows this, but it does nothing until you agree." else null,
+                onAgree = { store.agree(w.key, true); if (!allowed) open(w.settings, null) },
+                onStop = { store.agree(w.key, false) })
+            if (!agreed && allowed) LinkButton("Remove Android's permission too") { open(w.settings, null) }
+        }
         if (!guardOn(context) || !captureOn(context)) {
             Quiet("If Android says \"Restricted setting\", open App info, tap the three dots, choose \"Allow restricted settings\", then try again.")
             LinkButton("Open App info") { open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")) }
@@ -54,13 +59,45 @@ fun WatchSettings(store: Store, open: (String, Uri?) -> Unit) {
     }
 }
 
+/** Asks once the phone already allows a feature but you haven't agreed to it here, as after an update. */
 @Composable
-private fun Toggle(title: String, on: Boolean, detail: String, onClick: () -> Unit) = Panel {
+fun WatchReminder(store: Store) {
+    val context = LocalContext.current
+    val waiting = Watch.entries.filter { it.allowed(context) && it.key !in store.agreed }
+    if (waiting.isNotEmpty()) Panel(MaterialTheme.colorScheme.secondaryContainer) {
+        Text("${waiting.joinToString(" and ") { it.title }}: off until you agree. See Settings.")
+    }
+}
+
+val WATCH_NOTICE = listOf(
+    "Payment alerts (only if you agree)" to "The app looks at notifications from your SMS app and UPI apps. From a payment it keeps the amount, who was paid, the reference, the time and a number that helps it spot repeats. It doesn't keep the message. Everything else is ignored.",
+    "Pausing apps (only if you agree)" to "The app sees which app you open, so it can pause the ones you chose. It can't read the screen and keeps no record of the apps you open.",
+)
+
+private enum class Watch(val key: String, val title: String, val detail: String, val ask: String, val settings: String, val allowed: (Context) -> Boolean) {
+    PAUSE(Store.PAUSING, "Pause spending apps", "Opening Google Pay or a shopping app directly shows what you have left first. When the month's money is gone, the app is blocked.",
+        "To do this, Spend Guard needs Android's accessibility access. It uses it only to see which app you open.\n\nIt can't read your screen, and it keeps no record of the apps you open. Nothing leaves this phone.",
+        Settings.ACTION_ACCESSIBILITY_SETTINGS, ::guardOn),
+    ALERTS(Store.ALERTS, "Read payment alerts", "Bank messages and UPI notifications are read on this phone, so spending elsewhere is counted too.",
+        "To do this, Spend Guard needs Android's notification access. It looks only at notifications from your SMS app and UPI apps.\n\nFrom a payment it keeps the amount, who was paid, the reference, the time and a number that helps it spot repeats, not the message. Nothing leaves this phone.",
+        "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS", ::captureOn),
+}
+
+@Composable
+private fun Toggle(w: Watch, on: Boolean, waiting: String?, onAgree: () -> Unit, onStop: () -> Unit) = Panel {
+    var asking by rememberSaveable { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Text(w.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         Text(if (on) "On" else "Off", color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
     }
-    Quiet(detail)
+    Quiet(waiting ?: w.detail)
     Spacer(Modifier.height(8.dp))
-    if (on) OutlinedButton(onClick) { Text("Change") } else Button(onClick) { Text("Turn on") }
+    if (on) OutlinedButton(onStop) { Text("Turn off") } else Button({ asking = true }) { Text("Turn on") }
+    if (asking) AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(w.title, style = MaterialTheme.typography.titleLarge) },
+        text = { Text(w.ask + "\n\nThis is optional. You can turn it off here at any time.") },
+        confirmButton = { TextButton({ asking = false; onAgree() }) { Text("I agree") } },
+        dismissButton = { TextButton({ asking = false }) { Text("No thanks") } },
+    )
 }

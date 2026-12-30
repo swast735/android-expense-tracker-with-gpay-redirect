@@ -138,6 +138,22 @@ class Store(private val context: Context) {
         get() = prefs.getLong("inflight", 0)
         set(v) = prefs.edit().putLong("inflight", v).apply()
 
+    /** What you agreed to let the app watch. Without it those features do nothing, whatever Android's own switch says. */
+    var agreed by mutableStateOf(prefs.getStringSet("agreed", null)?.toSet().orEmpty()); private set
+    fun agree(to: String, yes: Boolean) {
+        agreed = if (yes) agreed + to else agreed - to
+        prefs.edit().putStringSet("agreed", agreed).apply()
+    }
+
+    /** Erases the plan, history and settings, and overwrites the old records instead of only unlinking them. */
+    fun deleteEverything() {
+        db.rawQuery("PRAGMA secure_delete=ON", null).use { it.moveToFirst() }
+        db.delete("expense", null, null); db.delete("transfer", null, null); db.execSQL("VACUUM")
+        prefs.edit().clear().commit()
+        expenses = emptyList(); transfers = emptyList(); plan = Plan.NONE
+        guarded = DEFAULT_GUARDED; agreed = emptySet(); appLock = false; lockLater = false
+    }
+
     var appLock by mutableStateOf(prefs.getBoolean("lock", false))
         private set
     /** Off: lock as soon as the app is left. On: allow a minute. */
@@ -200,6 +216,8 @@ class Store(private val context: Context) {
     }
 
     companion object {
+        const val PAUSING = "pausing"
+        const val ALERTS = "alerts"
         const val PASS_MS = 5 * 60_000L
         val PAYMENT_APPS = setOf(
             "com.google.android.apps.nbu.paisa.user", "com.phonepe.app", "net.one97.paytm", "in.org.npci.upiapp", "in.amazon.mShop.android.shopping",

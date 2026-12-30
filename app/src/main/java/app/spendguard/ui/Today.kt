@@ -28,6 +28,7 @@ fun TodayScreen(store: Store, visit: Int, modifier: Modifier, onSpend: (scan: Bo
                     if (state != null) Quiet("Day ${state.today.dayOfMonth} of ${state.budget.month.lengthOfMonth()}")
                 }
             }
+            item { WatchReminder(store) }
             items(pending, { it.id }) { e -> PendingCard(e, store, onOpenGpay) }
             item { if (state != null) Hero(state) else BeforeStart(store) }
             if (review > 0) item {

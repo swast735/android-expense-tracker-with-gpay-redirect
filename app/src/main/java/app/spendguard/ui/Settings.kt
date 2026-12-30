@@ -69,6 +69,8 @@ fun SettingsScreen(store: Store, lock: AppLock, visit: Int, modifier: Modifier, 
             Heading("Your data")
             Quiet("This app has no internet permission, so everything stays on this phone. Export gives you a list to read. It is not a backup: the app can't load it back, and uninstalling erases your history.")
             OutlinedButton({ pick(export, "spend-guard.csv") }, Modifier.padding(top = 8.dp)) { Text("Export history") }
+            PrivacyLink()
+            DeleteEverything { store.deleteEverything(); activity?.hideContents(false) }
         }
     }
 }
@@ -86,6 +88,7 @@ fun SetupScreen(store: Store, modifier: Modifier, onForm: () -> Unit, say: (Stri
         Button(onForm, Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Fill in a form") }
         Text("Or paste JSON", Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleSmall)
         PlanBox(store, json, problem, { json = it }, { problem = it }, say)
+        PrivacyLink()
     }
 }
 

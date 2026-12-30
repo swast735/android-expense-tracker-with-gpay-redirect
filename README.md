@@ -126,7 +126,7 @@ Google is starting to require registered developers for apps from outside the Pl
 
 1. [Install the app](#install).
 2. Open it and tap **Fill in a form**, or paste your plan as JSON. Tap **Show sample** to see an example first.
-3. In the full edition, turn on **Pause spending apps** and **Read payment alerts** in **Settings** if you want them. Both are optional.
+3. In the full edition, turn on **Pause spending apps** and **Read payment alerts** in **Settings** if you want them. Both are optional, and the app explains each one before you agree.
 4. If you want, turn on **App lock** in **Settings**. Your phone needs a screen lock first.
 5. Make a small payment first, such as ₹1, to check that Google Pay accepts it.
 
@@ -241,7 +241,10 @@ See the full example in [`sample_plan.json`](app/src/main/assets/sample_plan.jso
 - **Pausing apps** (full edition) only sees which app was opened, not what is on the screen.
 - **Payment alerts** (full edition) are read on the phone. The app keeps only what it recognises as a payment.
 - **App lock** is optional. Turn it on in **Settings** to ask for your fingerprint or phone PIN when you come back, either right away or after a minute. It also blocks screenshots and hides your amounts in recent apps. Android does the check, so the app never sees your fingerprint or PIN.
-- **Your data** stays in the app's private storage. Uninstalling erases it.
+- **You agree first** (full edition). Reading alerts and pausing apps do nothing until you tap **I agree**, and stop when you tap **Turn off**.
+- **Your data** stays in the app's private storage. **Settings > Delete all my data** or uninstalling erases it.
+
+Read the full [privacy notice](PRIVACY.md).
 
 ## Questions
 

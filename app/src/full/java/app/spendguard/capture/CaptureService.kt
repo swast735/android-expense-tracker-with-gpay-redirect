@@ -10,6 +10,7 @@ import app.spendguard.data.Store
 /** Looks only at notifications from your SMS app and UPI apps; everything else is dropped unread. */
 class CaptureService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        if (Store.ALERTS !in (application as SpendGuardApp).store.agreed) return
         if (sbn.packageName !in Store.PAYMENT_APPS && sbn.packageName != Telephony.Sms.getDefaultSmsPackage(this)) return
         val n = sbn.notification
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
