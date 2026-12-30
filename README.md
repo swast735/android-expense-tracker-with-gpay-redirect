@@ -28,6 +28,7 @@ An offline Android app that checks each payment against your budget, then opens 
 | **Scan & pay** | Scan a UPI QR code, pick a category, and Google Pay opens with the amount. |
 | **EMIs** | Tracks each loan to its last instalment, and works out an EMI from the loan amount and interest. |
 | **Fixed payments and insurance** | Rent, support and premiums stay separate from your spending money. |
+| **App lock** | Opens with your fingerprint or phone PIN, and hides your amounts in recent apps. |
 | **Pauses spending apps** (full edition) | Opening Google Pay or a shopping app directly shows what you have left first. |
 | **Counts spending elsewhere** (full edition) | Reads bank and UPI alerts on the phone, and asks you to check them. |
 
@@ -62,6 +63,10 @@ flowchart TD
 | Set up | Fixed payments | EMI form |
 |:---:|:---:|:---:|
 | <img src="docs/images/setup.png" width="230" alt="Set up: fill in a form or paste JSON"> | <img src="docs/images/fixed.png" width="230" alt="Fixed: insurance, EMI, rent and savings for the month"> | <img src="docs/images/emi-form.png" width="230" alt="EMI form with the calculator"> |
+
+| App lock settings | Locked |
+|:---:|:---:|
+| <img src="docs/images/app-lock.png" width="230" alt="Settings: app lock is on, set to lock right away"> | <img src="docs/images/locked.png" width="230" alt="Locked: the app asks for your fingerprint or PIN"> |
 
 </details>
 
@@ -122,7 +127,8 @@ Google is starting to require registered developers for apps from outside the Pl
 1. [Install the app](#install).
 2. Open it and tap **Fill in a form**, or paste your plan as JSON. Tap **Show sample** to see an example first.
 3. In the full edition, turn on **Pause spending apps** and **Read payment alerts** in **Settings** if you want them. Both are optional.
-4. Make a small payment first, such as ₹1, to check that Google Pay accepts it.
+4. If you want, turn on **App lock** in **Settings**. Your phone needs a screen lock first.
+5. Make a small payment first, such as ₹1, to check that Google Pay accepts it.
 
 > [!IMPORTANT]
 > Google Pay may refuse payments to personal UPI IDs that are started by another app. If it does, tap **Google Pay refused it** on Today. The app copies the UPI ID and opens Google Pay, and you enter the amount there.
@@ -131,7 +137,7 @@ Google is starting to require registered developers for apps from outside the Pl
 <summary><b>Android says "App was denied access" or "Restricted setting"</b></summary>
 <br>
 
-Android blocks these two permissions for apps installed from an APK. To allow them:
+This is about **Pause spending apps** and **Read payment alerts** in the full edition. Android blocks both permissions for apps installed from an APK. To allow them:
 
 1. Close the message.
 2. Open the phone's **Settings > Apps > Spend Guard**.
