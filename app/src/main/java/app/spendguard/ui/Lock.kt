@@ -40,6 +40,8 @@ class AppLock(private val context: Context, private val store: Store) {
         leftAt = null
         if (!on) locked = false
     }
+    /** Android can report [gone] seconds late, so a screen that knows it is being left says so at once. */
+    fun leaving() { leftAt = SystemClock.elapsedRealtime() }
     fun gone(turning: Boolean) { if (--showing == 0 && !turning) leftAt = SystemClock.elapsedRealtime() }
     fun unlock() { locked = false }
 

@@ -60,6 +60,13 @@ class LockTest : UiBase() {
         l.shown(); l.gone(false); l.gone(false); l.shown(); assertTrue("left from the scanner", l.locked)
     }
 
+    @Test fun leavingTheScannerLocksEvenIfAndroidSaysSoLate() {
+        turnOn(); val l = app.lock
+        l.shown(); l.gone(false)                                  // scanner open
+        l.leaving(); l.shown(); assertTrue(l.locked); l.gone(false) // reopened before the scanner's stop arrives
+        assertTrue(l.locked)
+    }
+
     @Test fun turningOffWorksWhenItLocksRightAway() {
         turnOn(); flip(); val q = started()
         ui.activityRule.scenario.moveToState(Lifecycle.State.CREATED); ui.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
