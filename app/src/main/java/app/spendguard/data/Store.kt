@@ -140,6 +140,10 @@ class Store(private val context: Context) {
 
     var appLock by mutableStateOf(prefs.getBoolean("lock", false))
         private set
+    /** Off: lock as soon as the app is left. On: allow a minute. */
+    var lockLater by mutableStateOf(prefs.getBoolean("lock_later", false))
+        private set
+    fun changeLockLater(on: Boolean) { prefs.edit().putBoolean("lock_later", on).apply(); lockLater = on }
     fun changeLock(on: Boolean) { prefs.edit().putBoolean("lock", on).apply(); appLock = on }
 
     /** Until this time guarded apps open without a pause. */

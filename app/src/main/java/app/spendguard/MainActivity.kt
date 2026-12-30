@@ -27,12 +27,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        lock.returned()
+        lock.shown()
         hideContents(lock.on)
     }
 
     override fun onStop() {
-        lock.left()
+        lock.gone(isChangingConfigurations)
         super.onStop()
     }
 

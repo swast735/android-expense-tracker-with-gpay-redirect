@@ -22,7 +22,9 @@ import app.spendguard.data.Store
 /** Whether the app is locked. Lives as long as the process, so a restarted app always starts locked. */
 class AppLock(private val context: Context, private val store: Store) {
     private val keyguard = context.getSystemService(KeyguardManager::class.java)
-    private var leftAt: Long? = null
+    private var showing = 0
+    /** When the app was last left. Null while it is in use; 0 before its first screen. */
+    private var leftAt: Long? = 0
     var locked by mutableStateOf(true)
         private set
 
@@ -30,11 +32,15 @@ class AppLock(private val context: Context, private val store: Store) {
     val possible get() = keyguard.isDeviceSecure
     val on get() = store.appLock && possible
 
-    fun left() { leftAt = SystemClock.elapsedRealtime() }
-    fun returned() {
-        val away = leftAt?.let { SystemClock.elapsedRealtime() - it } ?: Long.MAX_VALUE
-        locked = on && (locked || away >= GRACE_MS)
+    /** Each of the app's own screens reports here, so moving between them, or turning the phone, isn't leaving. */
+    fun shown() {
+        showing++
+        val since = leftAt
+        if (since != null) locked = locked || !store.lockLater || SystemClock.elapsedRealtime() - since >= GRACE_MS
+        leftAt = null
+        if (!on) locked = false
     }
+    fun gone(turning: Boolean) { if (--showing == 0 && !turning) leftAt = SystemClock.elapsedRealtime() }
     fun unlock() { locked = false }
 
     /** Android's own fingerprint, PIN or pattern screen. The app only learns yes or no. */
@@ -85,6 +91,12 @@ fun LockSetting(store: Store, lock: AppLock, onChange: () -> Unit) = Panel {
     }
     Quiet(
         if (!lock.possible) "Set a screen lock on your phone first, then come back."
-        else "Asks for your fingerprint or phone PIN after a minute away. Also blocks screenshots and hides your amounts in recent apps."
+        else "Asks for your fingerprint or phone PIN when you come back. Also blocks screenshots and hides your amounts in recent apps."
     )
+    if (lock.on) Row(Modifier.padding(top = 4.dp), Arrangement.spacedBy(8.dp)) {
+        listOf(false to "Right away", true to "After 1 minute").forEach { (later, label) ->
+            FilterChip(store.lockLater == later, { store.changeLockLater(later) }, { Text(label) },
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Lime.copy(alpha = .16f), selectedLabelColor = Ice))
+        }
+    }
 }

@@ -39,12 +39,33 @@ class LockTest : UiBase() {
     }
 
     @Test fun locksAfterAMinuteOnly() {
-        turnOn(); away(50); assertFalse(locked)
+        turnOn(); shot("lock_on"); tap("After 1 minute"); away(50); assertFalse(locked)
         away(61); assertTrue(locked); shot("locked")
         assertFalse("nothing behind it", sees("Your plan"))
         answer(Activity.RESULT_CANCELED); assertTrue(locked)
         away(5); assertTrue("still locked after a short trip", locked)
         tap("Unlock"); answer(Activity.RESULT_OK); assertFalse(locked); assertTrue("back where you were", sees("Your plan"))
+    }
+
+    @Test fun locksRightAwayByDefault() {
+        turnOn(); away(1); assertTrue(locked); answer(Activity.RESULT_OK); assertFalse(locked)
+        ui.activityRule.scenario.recreate(); ui.waitForIdle(); assertFalse("turning the phone isn't leaving", locked)
+        away(1); assertTrue(locked)
+    }
+
+    @Test fun ownScannerIsNotLeaving() {
+        turnOn(); val l = app.lock
+        l.shown(); l.gone(false); assertFalse(l.locked)                      // scanner opens, main screen hides
+        l.shown(); l.gone(false); assertFalse("back from the scanner", l.locked)
+        l.shown(); l.gone(false); l.gone(false); l.shown(); assertTrue("left from the scanner", l.locked)
+    }
+
+    @Test fun turningOffWorksWhenItLocksRightAway() {
+        turnOn(); flip(); val q = started()
+        ui.activityRule.scenario.moveToState(Lifecycle.State.CREATED); ui.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        ui.runOnUiThread { shadowOf(ui.activity).receiveResult(q.intent, Activity.RESULT_OK, null) }
+        ui.activityRule.scenario.moveToState(Lifecycle.State.RESUMED); ui.waitForIdle()
+        assertFalse(store.appLock); assertFalse(locked)
     }
 
     @Test fun keepsWhatYouWereTyping() {
@@ -75,6 +96,6 @@ class LockTest : UiBase() {
 
     @Test fun aNewStartIsLocked() {
         turnOn(); assertFalse(locked)
-        val fresh = AppLock(app, store); fresh.returned(); assertTrue(fresh.locked)
+        val fresh = AppLock(app, store); fresh.shown(); assertTrue(fresh.locked)
     }
 }
